@@ -21,6 +21,9 @@ SCK 자동 모니터링 후보 수집·순위 계산 모듈
     _is_risk_priority    : 긴급 리스크(urgent_incident) 여부
     _monitoring_category : 카테고리 (리스크/자사·관계사/경쟁사/…)
     _monitoring_reason   : PR 담당자 안내 자연어 문장
+    _sck_context         : 자사 직접 언급 / 사업 관련 업계 변화 / 일반 참고
+    _sck_reason          : SCK 업무에 참고할 이유
+    _sck_evidence        : 제목 또는 요약에 실제로 있는 근거 문구
 """
 
 import os
@@ -30,6 +33,7 @@ from functools import lru_cache
 
 import yaml
 
+from article_context import DIRECT, INDUSTRY, REFERENCE, assess_article_context
 from news_fetcher import (
     _title_similarity,
     calculate_article_score,
@@ -41,24 +45,7 @@ from news_fetcher import (
 BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config", "monitoring_queries.yaml")
 
-# 자사 엔티티 — 목적별로 구분
-# (1) 확정 자사 엔티티: 단독으로 자사 확정 가능
-_COMPANY_STRONG_ENTITIES = [
-    "에쓰씨케이", "sck corp", "stk", "spk", "에쓰핀테크놀로지",
-]
-# (2) 동명이사 제외 패턴: bare 'SCK'가 이 문맥에 있으면 당사 기사 아님
-_COMPANY_BLOCKLIST = frozenset([
-    "sck컴퍼니", "스타벅스코리아", "스타벅스 코리아",
-    "스타벅스", "신세계", "이마트",
-])
-# (3) bare 'SCK' + 보조 신호 → 자사 후보 (두 조건 동시 충족 필요)
-_COMPANY_AUX_SIGNALS = [
-    "microsoft", "마이크로소프트", "adobe", "어도비", "autodesk", "오토데스크",
-    "sck corp", "총판", "리셀러", "공식 파트너",
-    "소프트웨어 라이선스", "sw 라이선스", "it 솔루션",
-]
-# (4) _is_vendor_mention_only() 등 기존 엔티티 체크용 (변경 없음)
-_COMPANY_ENTITIES  = ["SCK", "에쓰씨케이", "SCK Corp", "STK", "SPK", "에쓰핀테크놀로지"]
+_COMPANY_ENTITIES = ["SCK", "에쓰씨케이", "SCK Corp", "STK", "SPK", "에쓰핀테크놀로지"]
 _COMPETITOR_ENTITIES = ["디모아"]
 
 # 벤더 정규화 맵 (소문자 키워드 → 표준명)
@@ -357,7 +344,7 @@ def _same_monitoring_event(a: dict, b: dict) -> bool:
 def _merge_monitoring_event_clusters(articles: list) -> list:
     """
     _same_monitoring_event()로 감지된 동일 사건 기사들을 클러스터로 묶어
-    _monitoring_priority가 가장 높은 대표 1건만 남긴다.
+    최종 모니터링 순서가 가장 앞서는 대표 1건만 남긴다.
     _matched_queries / _matched_groups는 클러스터 전체를 병합한다.
     """
     used   = [False] * len(articles)
@@ -377,7 +364,7 @@ def _merge_monitoring_event_clusters(articles: list) -> list:
             result.append(art)
             continue
 
-        rep = max(cluster, key=lambda a: a.get("_monitoring_priority", 0))
+        rep = min(cluster, key=_monitoring_rank_key)
         for member in cluster:
             if member is rep:
                 continue
@@ -397,39 +384,13 @@ def _merge_monitoring_event_clusters(articles: list) -> list:
 # ══════════════════════════════════════════════════════════════
 
 def _get_vendor_name(article: dict):
-    """vendor group 기사에서 표준 벤더명을 반환한다. 없으면 None."""
-    if "vendor" not in article.get("_matched_groups", []):
-        return None
-    for q in article.get("_matched_queries", []):
-        if q.startswith("vendor/"):
-            kw = q.split("/", 1)[1].lower()
-            for key, name in _VENDOR_MAP.items():
-                if key in kw or kw in key:
-                    return name
-    return None
+    """제목·요약에 실제로 언급된 주요 벤더명을 반환한다."""
+    text = " ".join((article.get("title", ""), article.get("description", ""))).lower()
+    return next((name for alias, name in _VENDOR_MAP.items()
+                 if re.search(rf"(?<![a-z0-9]){alias}(?![a-z0-9])", text)), None)
 
 
-def _is_our_company_mention(text: str) -> bool:
-    """
-    텍스트가 당사(SCK Corp.) 기사인지 동명이사를 제외하고 판단한다.
-    - 확정 엔티티(에쓰씨케이, SCK Corp 등)가 있으면 자사로 확정한다.
-    - 동명이사 문맥(SCK컴퍼니, 스타벅스코리아 등)이 있으면 제외한다.
-    - bare 'SCK'는 당사 사업 보조 신호(총판, Microsoft 등)가 함께 있어야 자사 후보로 인정한다.
-    """
-    # 1. 확정 자사 엔티티 → 자사 (blocklist 무관)
-    if any(s in text for s in _COMPANY_STRONG_ENTITIES):
-        return True
-    # 2. 동명이사 문맥 → 자사 아님
-    if any(b in text for b in _COMPANY_BLOCKLIST):
-        return False
-    # 3. bare 'sck' + 당사 사업 보조 신호 → 자사 후보
-    if "sck" in text and any(a in text for a in _COMPANY_AUX_SIGNALS):
-        return True
-    # 4. bare 'sck' 단독, 보조 신호 없음 → 자사 확정 금지
-    return False
-
-
-def _determine_category(article: dict) -> str:
+def _determine_category(article: dict, context=None) -> str:
     """카테고리 우선순위 사다리에 따라 _monitoring_category를 결정한다."""
     rtype  = article.get("_relevance_type", "일반")
     rlevel = article.get("_relevance_level", "낮음")
@@ -443,9 +404,10 @@ def _determine_category(article: dict) -> str:
             return "리스크"
         # not_risk → 다른 카테고리로 낙하
 
-    if rtype == "자사·관계사" or "company" in groups:
-        if _is_our_company_mention(text):
-            return "자사·관계사"
+    if context is None:
+        context = assess_article_context(article)
+    if context.label == DIRECT:
+        return "자사·관계사"
 
     if rtype == "경쟁사" or "competitor" in groups:
         if any(e.lower() in text for e in _COMPETITOR_ENTITIES):
@@ -464,7 +426,7 @@ def _determine_category(article: dict) -> str:
     if "cloud_security" in groups:
         return "클라우드·보안"
 
-    if "vendor" in groups:
+    if "vendor" in groups and _get_vendor_name(article):
         return "주요 벤더"
 
     return "기타"
@@ -484,12 +446,9 @@ def _is_promotional_article(article: dict) -> bool:
 
 
 def _is_vendor_mention_only(article: dict) -> bool:
-    """벤더 그룹에서만 수집된 기사 (자사 직접 언급 없음)."""
-    groups = set(article.get("_matched_groups", []))
-    if groups != {"vendor"}:
-        return False
-    text = (article.get("title", "") + " " + article.get("description", "")).lower()
-    return not any(e.lower() in text for e in _COMPANY_ENTITIES)
+    """벤더 그룹에서만 수집되고 확인 가능한 사업 근거가 없는 기사."""
+    return (set(article.get("_matched_groups", [])) == {"vendor"}
+            and article.get("_sck_context", REFERENCE) == REFERENCE)
 
 
 def _is_local_support_program(article: dict) -> bool:
@@ -786,7 +745,7 @@ def _make_reason(article: dict, category: str, risk_class: str = "") -> str:
     return f"관련성 {rlevel} 기사 — 참고용"
 
 
-def score_monitoring_candidate(article: dict) -> dict:
+def score_monitoring_candidate(article: dict, *, context=None) -> dict:
     """
     기사에 PR 모니터링 점수·분류 필드를 추가한다.
     _relevance_score / _relevance_level 등 기존 필드는 변경하지 않는다.
@@ -803,7 +762,16 @@ def score_monitoring_candidate(article: dict) -> dict:
 
     risk_class = _classify_monitoring_risk(article)
     article["_risk_class"] = risk_class
-    category   = _determine_category(article)
+    if context is None:
+        context = assess_article_context(article)
+    article["_sck_context"] = context.label
+    article["_sck_reason"] = context.reason
+    article["_sck_evidence"] = context.evidence
+    article["_sck_evidence_source"] = context.source
+    article["_sck_signals"] = context.signals
+    article["_sck_context_order"] = context.order
+
+    category   = _determine_category(article, context)
     pr_score   = _calc_pr_value_score(article, category)
     is_risk    = (risk_class == "urgent_incident")
     priority   = max(0, min(100, round(rscore * 0.45 + buzz * 0.30 + pr_score * 0.25)))
@@ -815,6 +783,16 @@ def score_monitoring_candidate(article: dict) -> dict:
     article["_monitoring_category"] = category
     article["_monitoring_reason"]   = reason
     return article
+
+
+def _monitoring_rank_key(article):
+    dt = article.get("_dt") or datetime.min.replace(tzinfo=timezone.utc)
+    return (
+        not article.get("_is_risk_priority", False),
+        article.get("_sck_context_order", (2, 0, 0)),
+        -article.get("_monitoring_priority", 0),
+        -dt.timestamp(),
+    )
 
 
 def select_daily_monitoring_articles(
@@ -839,10 +817,14 @@ def select_daily_monitoring_articles(
     # ── 1차 클러스터링 (제목 유사도) ─────────────────────────────
     clusters = cluster_articles(articles, threshold=0.75)
 
-    # ── 화제성 점수 계산 + 클러스터 멤버 필드 병합 ──────────
+    # ── 근거가 가장 뚜렷한 대표를 고르고 수집 메타데이터를 병합 ──
     scored = []
     for cl in clusters:
-        rep  = cl["rep"]
+        members = [cl["rep"]] + [member for member in cl["cluster"] if member is not cl["rep"]]
+        rep, context = min(
+            ((member, assess_article_context(member)) for member in members),
+            key=lambda row: (_classify_monitoring_risk(row[0]) != "urgent_incident", row[1].order),
+        )
         size = cl["size"]
 
         for member in cl["cluster"]:
@@ -856,11 +838,7 @@ def select_daily_monitoring_articles(
                     rep["_matched_groups"].append(mg)
 
         rep["score"] = calculate_article_score(rep, size, media_config)
-        scored.append(rep)
-
-    # ── PR 점수·카테고리·이유 계산 ────────────────────────────
-    for art in scored:
-        score_monitoring_candidate(art)
+        scored.append(score_monitoring_candidate(rep, context=context))
 
     # ── 2차 클러스터링 (동일 이벤트 감지) ────────────────────────
     scored = _merge_monitoring_event_clusters(scored)
@@ -869,31 +847,25 @@ def select_daily_monitoring_articles(
     eligible = []
     for art in scored:
         level   = art.get("_relevance_level", "낮음")
-        cat     = art.get("_monitoring_category", "기타")
+        context = art["_sck_context"]
         is_risk = art.get("_is_risk_priority", False)
         rtype   = art.get("_relevance_type", "")
 
         # 관련성 스코어러가 자사·관계사로 분류했지만 동명이사 판별에서 탈락한 기사 제외
-        art_text = (art.get("title", "") + " " + art.get("description", "")).lower()
-        if rtype == "자사·관계사" and not _is_our_company_mention(art_text):
+        if rtype == "자사·관계사" and context != DIRECT and not is_risk:
             continue
 
-        if level in {"높음", "보통"}:
+        if level in {"높음", "보통"} or context == INDUSTRY:
             eligible.append(art)
         elif is_risk:
             art["_monitoring_reason"] += " (관련성 낮음이나 리스크 기사로 예외 포함)"
             eligible.append(art)
-        elif cat == "자사·관계사":
+        elif context == DIRECT:
             art["_monitoring_reason"] += " (관련성 낮음이나 자사 언급으로 예외 포함)"
             eligible.append(art)
 
-    # ── 정렬: 긴급 리스크 우선 → 우선순위 내림차순 → 날짜 내림차순 ─
-    def _sort_key(a):
-        risk_first = 0 if a.get("_is_risk_priority") else 1
-        dt = a.get("_dt") or datetime.min.replace(tzinfo=timezone.utc)
-        return (risk_first, -a.get("_monitoring_priority", 0), -dt.timestamp())
-
-    eligible.sort(key=_sort_key)
+    # 긴급 리스크, SCK 업무 맥락, 근거 유형 수, 기존 종합 점수, 최신성 순으로 정렬한다.
+    eligible.sort(key=_monitoring_rank_key)
 
     # ── 다양성 규칙 + target_count 적용 ──────────────────────────
     vendor_count   = {}

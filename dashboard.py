@@ -3,6 +3,7 @@ SCK 커뮤니케이션팀 키워드 트렌드 대시보드 — 5탭 구조
 BUILD: 2026-06-30-KEYWORD-V6
 """
 import hashlib, io, os, re
+from html import escape
 from datetime import datetime, date, timedelta, timezone
 import streamlit.components.v1 as _components
 
@@ -2648,6 +2649,10 @@ with tab4:
                     _mon_rl      = _art.get("_relevance_level", "") or ""
                     _mon_rws     = _art.get("_relevance_reasons", []) or []
                     _mon_why     = _art.get("_monitoring_reason", "") or ""
+                    _sck_context = _art.get("_sck_context", "") or ""
+                    _sck_reason  = _art.get("_sck_reason", "") or ""
+                    _sck_evidence = _art.get("_sck_evidence", "") or ""
+                    _sck_source  = _art.get("_sck_evidence_source", "") or ""
                     _mon_sc      = _art.get("score", 0) or 0
                     _mon_wl      = _art.get("_in_whitelist", False)
                     _mon_pri     = _art.get("_monitoring_priority", 0) or 0
@@ -2663,10 +2668,11 @@ with tab4:
                         _cat_bg, _cat_fg = "#FEE2E2", "#991B1B"
                     else:
                         _cat_bg, _cat_fg = _base_cat_bg, _base_cat_fg
-                    _rl_cls = {"높음":"rel-high","보통":"rel-mid","낮음":"rel-low"}.get(_mon_rl,"rel-mid")
+                    _context_cls = {mon.DIRECT: "rel-high", mon.INDUSTRY: "rel-mid"}.get(
+                        _sck_context, "rel-low")
 
                     with st.container(border=True):
-                        # 순위 + 카테고리 + 긴급 배지 + 관련성 배지 행
+                        # 순위, 주제 카테고리, SCK 업무 맥락, 긴급 리스크
                         _badge_parts = [
                             f"<span style='font-size:13px;font-weight:800;color:#102A43'>#{_rank}</span>",
                             f"<span style='display:inline-block;background:{_cat_bg};color:{_cat_fg};"
@@ -2677,8 +2683,8 @@ with tab4:
                                 "<span style='display:inline-block;background:#DC2626;color:#fff;"
                                 "border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700'>"
                                 "📌 주목 이슈</span>")
-                        if _mon_rl in ("높음", "보통"):
-                            _badge_parts.append(f"<span class='{_rl_cls}'>관련성 {_mon_rl}</span>")
+                        if _sck_context:
+                            _badge_parts.append(f"<span class='{_context_cls}'>{escape(_sck_context)}</span>")
                         st.markdown(" ".join(_badge_parts), unsafe_allow_html=True)
 
                         # 제목
@@ -2708,7 +2714,7 @@ with tab4:
                             f"<div style='font-size:11px;color:#64748B;margin:3px 0;line-height:1.7'>"
                             f"<b>기사유형</b> {_mon_at or '—'} &nbsp;│&nbsp; "
                             f"<b>홍보가능성</b> {_mon_pl or '—'} &nbsp;│&nbsp; "
-                            f"<b>SCK관련성</b> {_mon_rl or '—'} &nbsp;│&nbsp; "
+                            f"<b>키워드 관련성</b> {_mon_rl or '—'} &nbsp;│&nbsp; "
                             f"<b>PR목적</b> {_pr_purpose} &nbsp;│&nbsp; "
                             f"<b>주목도</b> {_attention}"
                             f"</div>"
@@ -2738,12 +2744,18 @@ with tab4:
                             f"</span>",
                             unsafe_allow_html=True)
 
-                        # 선정 이유
-                        if _mon_why:
+                        # 기사 제목·요약의 인용 근거와 SCK 업무 연결점을 함께 표시한다.
+                        if _sck_reason:
+                            _evidence_note = (
+                                f" ({escape(_sck_source)} ‘{escape(_sck_evidence)}’)"
+                                if _sck_evidence else ""
+                            )
                             st.markdown(
                                 f"<div style='font-size:12.5px;color:#344054;margin:4px 0;line-height:1.5'>"
-                                f"📌 {_mon_why}</div>",
+                                f"<b>SCK에서 왜 볼 만한지</b> {escape(_sck_reason)}{_evidence_note}</div>",
                                 unsafe_allow_html=True)
+                        elif _mon_why:
+                            st.caption(_mon_why)
 
                         # PR 활용 제안 (monitoring.py _is_risk_priority를 단일 기준으로 사용)
                         _sug, _is_risk_sug = _pr_suggest(
@@ -2757,7 +2769,7 @@ with tab4:
                         with st.expander("판정 근거 및 세부 점수 보기"):
                             _dc1, _dc2 = st.columns(2)
                             with _dc1:
-                                st.markdown(f"**모니터링 우선순위**: {_mon_pri}")
+                                st.markdown(f"**기존 종합 점수**: {_mon_pri}")
                                 st.markdown(f"**뉴스 중요도**: {_mon_sc}")
                                 st.markdown(f"**PR 활용도(합계)**: {_mon_prscore}")
                                 st.markdown(f"**판정 신뢰도**: {_confidence or '—'}")
