@@ -17,6 +17,8 @@ import github_storage as gh
 import news_fetcher as nf
 from collector import collect_single_keyword
 import monitoring as mon
+from pr_brief import build_pr_brief
+from pr_brief_ui import render_pr_brief
 import analytics
 import linkedin_tab
 import instagram_tab
@@ -1201,11 +1203,12 @@ def _get_daily_monitoring_cached(date_key: str, refresh_token: int, config_versi
     candidates = mon.fetch_daily_monitoring_candidates(
         _start, _end, cid=cid, csc=csc, media_config=MEDIA_CFG
     )
+    brief = build_pr_brief(candidates)
     selected = mon.select_daily_monitoring_articles(
         candidates, target_count=15, max_count=20, media_config=MEDIA_CFG
     )
     updated_at = _end + timedelta(hours=9)  # KST
-    stats = {"candidate_count": len(candidates), "selected_count": len(selected)}
+    stats = {"candidate_count": len(candidates), "selected_count": len(selected), "brief": brief}
     return selected, updated_at, stats
 
 st.markdown(f"""
@@ -1226,23 +1229,25 @@ st.markdown(f"""
   <div class="kd-hero-sub">주요 뉴스와 키워드 흐름을 모니터링하고, PR 활용 가능한 이슈와 소재를 발굴합니다.</div>
 </div>""", unsafe_allow_html=True)
 
-tab1,tab2,tab3,tab4,tab5,tab6 = st.tabs([
+_MAIN_TABS = [
     "📊 모니터링 현황",
     "📈 추이 분석·발굴",
     "🗂️ PR 활용 관리",
     "📰 관련 뉴스 수집",
     "📣 LinkedIn 키워드·콘텐츠 성과",
     "📸 Instagram 콘텐츠 성과",
-])
+]
+_DEFAULT_TAB = 3  # 새 방문에서는 PR 기사 추천부터 표시한다.
 
-# 탭 상태 복원: rerun 후에도 사용자가 마지막으로 선택한 탭 유지
-# URL query param (?tab=N) 을 source of truth로 사용 — sessionStorage는 fallback
+# 기존 ?tab=N 링크는 같은 화면을 계속 가리킨다.
 try:
-    _restore_idx = int(st.query_params.get("tab", "0"))
-    if _restore_idx < 0 or _restore_idx > 5:
-        _restore_idx = 0
+    _restore_idx = int(st.query_params.get("tab", str(_DEFAULT_TAB)))
 except (ValueError, TypeError):
-    _restore_idx = 0
+    _restore_idx = _DEFAULT_TAB
+if not 0 <= _restore_idx < len(_MAIN_TABS):
+    _restore_idx = _DEFAULT_TAB
+
+tab1,tab2,tab3,tab4,tab5,tab6 = st.tabs(_MAIN_TABS, default=_MAIN_TABS[_restore_idx])
 
 _components.html(f"""<script>
 (function() {{
@@ -1256,7 +1261,9 @@ _components.html(f"""<script>
     }} catch(e) {{}}
   }}
   function _restore() {{
-    var tabs = window.parent.document.querySelectorAll('button[role="tab"]');
+    var mainTabList = window.parent.document.querySelector('[role="tablist"]');
+    if (!mainTabList) return;
+    var tabs = mainTabList.querySelectorAll('button[role="tab"]');
     if (!tabs.length) return;
     if (tabs[TARGET] && tabs[TARGET].getAttribute('aria-selected') !== 'true') {{
       tabs[TARGET].click();
@@ -2502,7 +2509,7 @@ with tab4:
             return ("시장 동향 브리핑 참고 기사", False)
         return ("온드미디어 콘텐츠 소재 검토 가능", False)
 
-    _tab4_sub1, _tab4_sub2 = st.tabs(["📋 오늘의 주요 기사", "🔍 키워드 직접 검색"])
+    _tab4_sub1, _tab4_sub2 = st.tabs(["추천 기사", "키워드 직접 검색"])
     with _tab4_sub1:
         # ══════════════════════════════════════════════════════
         # ① 오늘의 PR 모니터링
@@ -2510,8 +2517,8 @@ with tab4:
         _mhdr_c1, _mhdr_c2 = st.columns([5, 1])
         with _mhdr_c1:
             st.markdown("""<div class="sh-main">
-    <div class="t">오늘의 PR 모니터링</div>
-    <div class="s">최근 24시간 기준 SCK 커뮤니케이션팀이 확인할 주요 기사</div></div>""",
+    <div class="t">PR 기사 추천</div>
+    <div class="s">최근 24시간 수집 기사</div></div>""",
                         unsafe_allow_html=True)
         with _mhdr_c2:
             st.markdown("<div style='margin-top:1.3rem'></div>", unsafe_allow_html=True)
@@ -2526,19 +2533,32 @@ with tab4:
 
         _mon_selected  = []
         _mon_updated_at = None
+        _mon_stats = {}
         _mon_error     = False
 
         with st.spinner("최근 24시간 뉴스를 수집하고 있습니다. 최초 실행에는 시간이 걸릴 수 있습니다."):
             try:
-                _mon_selected, _mon_updated_at, _ = _get_daily_monitoring_cached(
+                _mon_selected, _mon_updated_at, _mon_stats = _get_daily_monitoring_cached(
                     _today_key, _refresh_tok, _cfg_ver
                 )
             except Exception:
                 _mon_error = True
 
+        _mon_view = st.radio(
+            "추천 기사 보기", ["PR 참고 기사", "업계·벤더 동향", "전체 모니터링"],
+            horizontal=True, label_visibility="collapsed", key="mon_brief_view",
+        )
+
         if _mon_error:
             st.error("모니터링 수집 중 오류가 발생했습니다. "
-                     "잠시 후 새로고침하거나 하단의 직접 키워드 검색을 이용해 주세요.")
+                     "잠시 후 새로고침하거나 직접 키워드 검색을 이용해 주세요.")
+        elif _mon_view != "전체 모니터링":
+            _is_reference = _mon_view == "PR 참고 기사"
+            _brief_key = "reference" if _is_reference else "insights"
+            _picks = _mon_stats.get("brief", {}).get(_brief_key, [])
+            _brief_date = _mon_updated_at.strftime("%m.%d %H:%M KST") if _mon_updated_at else ""
+            st.caption(f"{_brief_date} 업데이트 · {_mon_stats.get('candidate_count', 0)}건 중 {len(_picks)}건 추천")
+            render_pr_brief(_picks, reference=_is_reference)
         else:
             _mon_cnt = len(_mon_selected)
             _upd_str = (_mon_updated_at.strftime("%Y.%m.%d %H:%M KST")
