@@ -5,9 +5,10 @@ from unittest.mock import patch
 import pytest
 
 import monitoring
+from industry_trends import INDUSTRY_SEARCH_TERMS
 
 from pr_brief import BRIEF_LIMIT, KST, briefing_window, build_pr_brief
-from scripts.compare_pr_brief import load_sample
+from scripts.compare_pr_brief import load_industry_sample, load_sample, restore_candidate
 from vendor_watchlist import VENDOR_SEARCH_TERMS
 
 
@@ -175,3 +176,51 @@ def test_ms_in_a_korean_headline_routes_only_to_vendor_trends():
     briefing = build_pr_brief([row], as_of=REVIEW_TIME)
     assert not briefing["industry"]
     assert briefing["vendor"][0]["vendor"] == "Microsoft"
+
+
+@pytest.mark.parametrize("row", load_industry_sample(), ids=lambda row: row["id"])
+def test_reader_examples_detect_market_signals_without_breaking_freshness(row):
+    article = restore_candidate(row, {})
+    same_day = article["_dt"] + timedelta(minutes=1)
+    on_publication = build_pr_brief([article], as_of=same_day)
+    assert not on_publication["vendor"]
+    picked = on_publication["industry"][0]
+    assert picked["kind"] == row["kind"]
+    assert picked["evidence"].strip("…") in row["description"]
+    if article["_dt"].date().isoformat() < "2026-12-10":
+        assert build_pr_brief([article], as_of=REVIEW_TIME)["industry"] == []
+
+
+def test_vendor_headline_promoting_single_product_remains_vendor_news():
+    article = {
+        "title": "어도비, 기업용 AI 시장 선점 위해 파이어플라이 연동 개편",
+        "description": "외부 AI 도구와 연동하고 기업 고객을 지원한다.",
+        "url": "https://example.com/firefly",
+        "pub_date": "2026-12-11",
+    }
+    result = build_pr_brief([article], as_of=REVIEW_TIME)
+    assert result["industry"] == []
+    assert result["vendor"][0]["kind"] == "벤더 전략"
+
+
+def test_market_comparison_with_evidence_outranks_opinion_and_copies_only_appear_once():
+    market = next(row for row in load_industry_sample() if row["id"] == "work_agents_competition")
+    editorial = next(row for row in load_sample() if row["id"] == "editorial")
+    selected = build_pr_brief(
+        [editorial, market, dict(market, url=market["url"] + "?ref=test")], as_of=REVIEW_TIME
+    )
+    assert [row["kind"] for row in selected["industry"]] == ["시장 경쟁", "기고·트렌드"]
+
+
+def test_industry_search_terms_are_opt_in_and_do_not_repeat_existing_queries():
+    start, now = briefing_window(REVIEW_TIME)
+    existing_query = INDUSTRY_SEARCH_TERMS[0]
+    cfg = {"groups": {"ai_ax": {"enabled": True, "queries": [{"text": existing_query, "enabled": True}]}}}
+    with patch.object(monitoring, "fetch_articles_for_keyword", return_value={"articles": []}) as fetch:
+        monitoring.fetch_daily_monitoring_candidates(start, now, media_config={}, _cfg=cfg)
+        assert [call.kwargs["keyword"] for call in fetch.call_args_list] == [existing_query]
+        fetch.reset_mock()
+        monitoring.fetch_daily_monitoring_candidates(
+            start, now, media_config={}, _cfg=cfg, include_industry_trends=True,
+        )
+        assert [call.kwargs["keyword"] for call in fetch.call_args_list] == list(INDUSTRY_SEARCH_TERMS)

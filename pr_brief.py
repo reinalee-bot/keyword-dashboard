@@ -4,6 +4,7 @@ from itertools import groupby
 import re
 
 from article_context import DIRECT, INDUSTRY, assess_article_context
+from industry_trends import industry_angle
 from monitoring import _same_monitoring_event
 from news_fetcher import _title_similarity, strip_html
 from vendor_watchlist import vendor_in_title
@@ -115,6 +116,21 @@ def _qualify(article):
         return []
     text = f"{title} {description}"
     vendor, owner = vendor_in_title(title)
+    base = {
+        "title": title, "url": article["url"], "media_name": article.get("media_name", ""),
+        "pub_date": article.get("pub_date", ""), "_dt": article.get("_dt"),
+    }
+    angle = industry_angle(title, description, vendor)
+    if angle:
+        kind, priority, detail, reason, action, stage = angle
+        evidence, source = _evidence(title, description, detail)
+        if evidence:
+            company, _ = _business_owner(text, "", "")
+            return [{
+                **base, "section": "insights", "kind": kind, "company": company, "vendor": "",
+                "reason": reason, "evidence": evidence, "evidence_source": source,
+                "action": action, "stage": stage, "_score": priority + (3 if source == "요약" else 0),
+            }]
     context = assess_article_context(article)
     business = _match(_BUSINESS, text) or context.label in {INDUSTRY, DIRECT}
     if not (business or vendor):
@@ -150,11 +166,9 @@ def _qualify(article):
         elif kind == "세미나·행사" and _match(_SYNTHETIC_STAGE, title) and not _match(r"성료|열었다|개최했다", text):
             stage = "예정"
         picks.append({
-            "section": section, "kind": kind, "title": title, "url": article["url"],
-            "media_name": article.get("media_name", ""), "pub_date": article.get("pub_date", ""),
+            **base, "section": section, "kind": kind,
             "vendor": vendor, "company": company, "reason": reason, "evidence": evidence,
             "evidence_source": source, "action": action, "stage": stage,
-            "_dt": article.get("_dt"),
             "_score": priority + (3 if source == "요약" else 0) + (2 if _match(trigger, title) else 0),
         })
     return picks
@@ -241,7 +255,7 @@ def recent_brief_articles(articles, *, as_of):
 
 
 def build_pr_brief(articles, *, as_of=None):
-    """최신 기사만 사용하며, 지정 벤더가 제목에 있으면 벤더 동향으로 분류한다."""
+    """최신 기사에서 업계 파급 효과와 벤더 자체 소식을 분류한다."""
     as_of = as_of if as_of is not None else datetime.now(KST)
     industry, vendors = [], []
     for article in recent_brief_articles(articles, as_of=as_of):

@@ -20,6 +20,7 @@ _GRID_STYLE = """
 .pr-list .pr-title a { color:inherit; text-decoration-thickness:0.06em; text-underline-offset:0.18em; }
 .pr-list .pr-meta { opacity:0.83; font-size:0.76rem; }
 .pr-list .pr-reason { font-size:0.88rem; margin:0 0 0.32rem; }
+.pr-list .pr-evidence { font-size:0.8rem; margin:0 0 0.45rem; }
 .pr-list details { margin-top:auto; border-top:1px solid #b6c8d0; padding-top:0.42rem; font-size:0.8rem; }
 .pr-list summary { cursor:pointer; font-weight:650; }
 .pr-list details p { margin:0.4rem 0 0; }
@@ -47,9 +48,9 @@ def _article_card(pick):
         f'<div class="pr-title">{title}</div>'
         f'<div class="pr-meta">{escape(meta)}</div>'
         f'<p class="pr-reason">{escape(pick["reason"])}</p>'
-        f'<details><summary>기사 근거와 활용 보기</summary>'
-        f'<p><b>기사 근거</b> <small>({escape(pick["evidence_source"])})</small> '
+        f'<p class="pr-evidence"><b>기사 근거</b> <small>({escape(pick["evidence_source"])})</small> '
         f'{escape(pick["evidence"])}</p>'
+        f'<details><summary>활용 방법 보기</summary>'
         f'<p><b>{action_label}</b> {escape(pick["action"])}</p></details></article>'
     )
 

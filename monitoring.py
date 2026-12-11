@@ -42,6 +42,7 @@ from news_fetcher import (
     load_media_config,
 )
 
+from industry_trends import INDUSTRY_SEARCH_TERMS
 from vendor_watchlist import VENDOR_SEARCH_TERMS, vendor_in_title
 
 BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
@@ -172,6 +173,7 @@ def fetch_daily_monitoring_candidates(
     media_config=None,
     _cfg=None,
     include_vendor_portfolio=False,
+    include_industry_trends=False,
     exact_window=False,
 ):
     """
@@ -188,12 +190,16 @@ def fetch_daily_monitoring_candidates(
     cfg    = _cfg if _cfg is not None else _load_monitoring_config()
     active = load_active_queries(cfg)
 
+    extra_queries = []
     if include_vendor_portfolio:
-        existing = {item["query"].casefold() for item in active}
-        active.extend(
-            {"group": "vendor", "query": query}
-            for query in VENDOR_SEARCH_TERMS if query.casefold() not in existing
-        )
+        extra_queries.extend(("vendor", query) for query in VENDOR_SEARCH_TERMS)
+    if include_industry_trends:
+        extra_queries.extend(("ai_ax", query) for query in INDUSTRY_SEARCH_TERMS)
+    existing = {item["query"].casefold() for item in active}
+    for group, query in extra_queries:
+        if query.casefold() not in existing:
+            active.append({"group": group, "query": query})
+            existing.add(query.casefold())
 
     if exact_window:
         # 검색기의 날짜 필터는 UTC다. 먼저 경계 날짜를 모두 가져오고 정확한 발행 시각으로 거른다.

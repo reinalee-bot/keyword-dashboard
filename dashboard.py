@@ -1201,7 +1201,7 @@ def _get_daily_monitoring_cached(date_key: str, refresh_token: int, config_versi
     _start, _end = briefing_window(datetime.now(KST))
     collected = mon.fetch_daily_monitoring_candidates(
         _start, _end, cid=cid, csc=csc, media_config=MEDIA_CFG,
-        include_vendor_portfolio=True, exact_window=True,
+        include_vendor_portfolio=True, include_industry_trends=True, exact_window=True,
     )
     candidates = recent_brief_articles(collected, as_of=_end)
     brief = build_pr_brief(candidates, as_of=_end)

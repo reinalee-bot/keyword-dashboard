@@ -1,0 +1,86 @@
+[
+  {
+    "id": "gemini_minis",
+    "title": "“에이스직원 복사한 수준”…슬랙·MS오피스·지메일까지 척척 ‘구글비서’",
+    "description": "구글의 제미나이 에이전트가 기업 대상 제공을 확대했다. 미니는 시험 제공 단계에서 고객 요청을 정리하고 팀원의 업무를 나눈다. 경쟁 서비스인 MS 365와 슬랙을 업무에 연결할 수 있다.",
+    "url": "https://www.mk.co.kr/news/it/12230905",
+    "media_name": "매일경제",
+    "pub_date": "2026-12-10",
+    "published_at": "2026-12-10T13:33:51",
+    "keyword": "기업용 AI 에이전트",
+    "group": "ai_ax",
+    "kind": "업무 방식 변화"
+  },
+  {
+    "id": "eu_dma_cloud",
+    "title": "EU, 아마존·MS 클라우드 서비스 규제 강화…'게이트키퍼' 지정",
+    "description": "EU 집행위원회가 AWS와 애저를 게이트키퍼로 지정해 클라우드 경쟁 규제를 강화했다. 두 회사가 결정에 반발했다.",
+    "url": "https://www.yna.co.kr/view/AKR20261209001600098",
+    "media_name": "연합뉴스",
+    "pub_date": "2026-12-09",
+    "published_at": "2026-12-09T01:15:00",
+    "keyword": "클라우드 경쟁 규제",
+    "group": "ai_ax",
+    "kind": "정책·규제"
+  },
+  {
+    "id": "work_agents_competition",
+    "title": "회사 사무실 파고드는 AI 에이전트…구글·MS·아마존 3파전",
+    "description": "구글·Microsoft·AWS의 기업용 AI 에이전트를 비교했다. 이메일 후속 업무와 일정 조율, 문서 작성 등을 위임할 수 있다. AWS는 국내 고객의 월간 영업 분석 시간 단축 사례도 소개했다.",
+    "url": "https://www.newsis.com/view/NISX20261210_0003904161",
+    "media_name": "뉴시스",
+    "pub_date": "2026-12-11",
+    "published_at": "2026-12-11T07:00:00",
+    "keyword": "기업 AI",
+    "group": "ai_ax",
+    "kind": "시장 경쟁"
+  },
+  {
+    "id": "microsoft_safety_proposal",
+    "title": "“AI끼리 인간 모르는 ‘신경어’로 대화”…MS, AI 안전법 제정 거듭 촉구",
+    "description": "MS 사장이 미국의 AI 안전법 제정을 촉구했다. 클라우드의 고객 신원 확인 의무와 첨단 모델의 안전 평가를 제안했다.",
+    "url": "https://www.dt.co.kr/article/12099648",
+    "media_name": "디지털타임스",
+    "pub_date": "2026-12-09",
+    "published_at": "2026-12-09T08:00:00",
+    "keyword": "AI 안전법",
+    "group": "ai_ax",
+    "kind": "정책·규제"
+  },
+  {
+    "id": "openai_korea_strategy",
+    "title": "한국에서 커지는 챗GPT…오픈AI의 ‘투트랙’ 사업 승부수",
+    "description": "오픈AI가 한국 사업을 세분화해 소비자 사업과 기업용 사업에 각각 별도 책임자를 두는 전략을 밝혔다. 신임 한국 대표는 국내 사무소와 소비자 사업을 맡는다.",
+    "url": "https://www.segye.com/newsView/20261209510001",
+    "media_name": "세계일보",
+    "pub_date": "2026-12-09",
+    "published_at": "2026-12-09T14:01:00",
+    "keyword": "기업 AI",
+    "group": "ai_ax",
+    "kind": "시장 진출 전략"
+  },
+  {
+    "id": "korea_ai_app_chart",
+    "title": "제미나이, 챗GPT 제쳤다…올해 韓 아이폰·아이패드 무료 앱 1위",
+    "description": "애플의 2026년 국내 앱스토어 연말 차트에서 제미나이가 아이폰·아이패드 무료 앱 다운로드 1위였다. 챗GPT와 클로드도 두 기기의 다운로드 상위 10위에 들었다.",
+    "url": "https://www.newsis.com/view/NISX20261210_0003903212",
+    "media_name": "뉴시스",
+    "pub_date": "2026-12-10",
+    "published_at": "2026-12-10T10:40:20",
+    "keyword": "AI 서비스 이용 순위",
+    "group": "ai_ax",
+    "kind": "이용·수요 지표"
+  },
+  {
+    "id": "claude_duet",
+    "title": "출근 전 보고서 초안까지 뚝딱…앤트로픽 AI비서 '클로드 듀엣' 韓 출시",
+    "description": "앤트로픽은 시범 운영을 마치고 한국을 포함해 서비스를 정식 출시했다. 이메일과 일정표를 활용해 보고서 초안을 작성한다. 결제와 데이터 삭제는 이용자 승인을 거친다.",
+    "url": "https://www.newsis.com/view/NISX20261211_0003904846",
+    "media_name": "뉴시스",
+    "pub_date": "2026-12-11",
+    "published_at": "2026-12-11T09:56:32",
+    "keyword": "업무 AI 비서",
+    "group": "ai_ax",
+    "kind": "업무 방식 변화"
+  }
+]

@@ -22,13 +22,17 @@ def load_sample():
     return json.loads(Path(__file__).with_name("pr_brief_sample.json").read_text(encoding="utf-8"))
 
 
+def load_industry_sample():
+    return json.loads(Path(__file__).with_name("pr_industry_reference_sample.json").read_text(encoding="utf-8"))
+
+
 def restore_candidate(row, media_config):
     title, description = row["title"], row["description"]
     keyword, group, url = row["keyword"], row["group"], row["url"]
     media = news_fetcher.get_media_info(url, media_config)
     return {
         **row,
-        "_dt": datetime.fromisoformat(row["pub_date"]).replace(tzinfo=KST),
+        "_dt": datetime.fromisoformat(row.get("published_at") or row["pub_date"]).replace(tzinfo=KST),
         "_media_tier": media.get("priority_tier", 99),
         "search_keyword": keyword,
         "_kw_title_score": int(keyword.lower() in title.lower()),
@@ -42,7 +46,7 @@ def restore_candidate(row, media_config):
 
 def main():
     media_config = news_fetcher.load_media_config()
-    sample = [restore_candidate(row, media_config) for row in load_sample()]
+    sample = [restore_candidate(row, media_config) for row in load_sample() + load_industry_sample()]
     sample = [
         row for row in sample
         if row["article_type"] != "제외 대상" and not row["_foreign_language"]

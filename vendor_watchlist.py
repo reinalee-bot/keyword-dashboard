@@ -5,7 +5,7 @@ import re
 _PORTFOLIO = (
     ("Adobe", "SCK", "어도비", r"Adobe|(?:한국)?어도비|Firefly|파이어플라이|Photoshop|포토샵|Acrobat|Creative Cloud"),
     ("Microsoft", "SCK", "마이크로소프트",
-     r"Microsoft|(?:한국)?마이크로소프트|MS(?=[\s,·’”'\"의가은는과]|$)|Azure|애저|M365|Copilot|코파일럿|D365|Dynamics\s*365|다이나믹스\s*365"),
+     r"Microsoft|(?:한국)?마이크로소프트|MS(?=[\s,·’”'\"의가은는과]|$)|MS\s*(?:365|오피스)|Azure|애저|M365|Copilot|코파일럿|D365|Dynamics\s*365|다이나믹스\s*365"),
     ("Autodesk", "SCK", "오토데스크", r"Autodesk|오토데스크|AutoCAD|Revit|레빗|Fusion 360"),
     ("AhnLab", "SCK", "안랩", r"AhnLab|안랩"),
     ("지란지교소프트", "SCK", "지란지교소프트", r"지란지교소프트|오피스키퍼|오피스넥스트"),
