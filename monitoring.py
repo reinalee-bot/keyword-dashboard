@@ -175,6 +175,7 @@ def fetch_daily_monitoring_candidates(
     include_vendor_portfolio=False,
     include_industry_trends=False,
     exact_window=False,
+    separate_title_dates=False,
 ):
     """
     monitoring_queries.yaml의 모든 활성 검색어에 대해
@@ -257,13 +258,16 @@ def fetch_daily_monitoring_candidates(
     deduped = list(url_index.values())
 
     # ── 제목 유사 중복 제거 및 필드 병합 ─────────────────────
-    unique      = []
-    title_pool  = []
+    unique = []
+    title_pools = {}
     for art in deduped:
-        title   = art.get("title", "")
+        published = art.get("_dt")
+        day = (published.astimezone(end_datetime.tzinfo).date()
+               if separate_title_dates and published else None)
+        title_pool = title_pools.setdefault(day, [])
+        title = art.get("title", "")
         dup_idx = next(
-            (i for i, t in enumerate(title_pool)
-             if _title_similarity(title, t) >= 0.90),
+            (i for i, previous in title_pool if _title_similarity(title, previous) >= 0.90),
             None,
         )
         if dup_idx is not None:
@@ -275,7 +279,7 @@ def fetch_daily_monitoring_candidates(
                 if mg not in rep["_matched_groups"]:
                     rep["_matched_groups"].append(mg)
         else:
-            title_pool.append(title)
+            title_pool.append((len(unique), title))
             unique.append(art)
 
     return unique

@@ -42,6 +42,17 @@
 - [Feedly Market Intelligence](https://feedly.com/ai/models/market-intelligence)의 기업·시장 변화 분류와 [빅카인즈](https://www.bigkinds.or.kr/v2/intro/service.do)의 뉴스 근거 확인 방식을 참고했다.
 - [BuzzSumo](https://buzzsumo.com/content-research/)는 어떤 형식과 콘텐츠에 반응이 모이는지 살펴보는 참고 사례로 봤다. PR 사례 선정에는 기사 속 근거와 SCK에서 활용할 맥락을 반영했다.
 
+
+## 추천 근거와 최근 3일 다시보기
+
+추천 규칙은 한국시간 오늘과 어제에 적용한다. 오늘 발행분을 앞에 두고, 같은 날에는 기사 속 근거가 있는 SCK 관련 사례를 유형별로 우선한다. 유사 기사에서 대표 한 건을 고르고, 벤더 동향은 같은 날짜에서 여러 벤더를 먼저 보여준다. 네이버 뉴스 검색은 기사 후보를 조회하는 데 사용한다.
+
+추천 화면에는 기사 제목, 매체와 날짜에 이어 **왜 추천했나요?**, **기사 근거**, **대표 범위**를 표시한다. 기업용 AI 경쟁 기사의 대표 범위는 비교한 기업과 업무이고, 다운로드 차트는 기사에 나온 기간·기기·플랫폼, 행사 보도는 해당 기사화 사례 한 건이다. 벤더 실적은 해당 벤더의 보고 기간과 전망을 함께 확인한다.
+
+마지막 탭 **최근 3일**에서 한국시간 오늘·어제·그제 발행분을 다시 조회할 수 있다. 날짜별 목록은 기존 종합 모니터링에서 선정한 기사와 추천 기사를 모은다. 보안만 보기와 기존 기사 검토 도구를 날짜별로 사용할 수 있다. 업데이트할 때 현재 네이버 뉴스 검색에서 반환되는 최근 3일 데이터를 사용하므로 검색에서 누락된 기사와 당일 화면의 확정 스냅숏은 제공하지 않는다.
+
+화면은 [오픈애즈](https://www.openads.co.kr/festival/festivalList)의 제목·여백·판단 근거 위계와 [Techmeme](https://www.techmeme.com/)의 주제별 대표 기사와 출처 배치를 참고했다. 긴 제목과 근거를 비교하기 쉽도록 기사 목록을 한 열로 배치하고 날짜와 상세 정보는 제목과 시각적으로 구분했다.
+
 ## 다음 개발 범위 · 주간 키워드와 SNS 해시태그
 
 뉴스와 [Google Trends](https://support.google.com/trends/answer/4355000)는 기사·콘텐츠의 주제 후보를 찾는 데 활용한다. 게시물에 붙일 해시태그는 LinkedIn과 Instagram 공개 원본에서 실제 사용을 확인한다. [TikTok Creative Center](https://ads.tiktok.com/resources/help/article/how-to-use-trends?redirected=2)처럼 기간과 근거 게시물을 함께 보여준다.

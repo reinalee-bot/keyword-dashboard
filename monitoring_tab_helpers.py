@@ -5,7 +5,57 @@ Tab4 PR 모니터링 섹션의 순수 헬퍼 함수 (Streamlit 의존 없음)
 """
 import hashlib
 import os
-from datetime import datetime, timezone, timedelta
+import re
+from copy import deepcopy
+from datetime import datetime, time, timezone, timedelta
+
+
+ARCHIVE_DAYS = 3
+_SECURITY_TOPIC = re.compile(
+    r"보안|정보\s*보호|개인정보.{0,10}유출|랜섬웨어|해킹|침해\s*사고|"
+    r"접근\s*권한|신원\s*(?:검증|확인)|양자내성암호|AI\s*안전법|제로\s*트러스트",
+    re.IGNORECASE,
+)
+
+
+def is_security_article(article):
+    return bool(
+        article.get("_is_risk_priority")
+        or _SECURITY_TOPIC.search(f"{article.get('title', '')} {article.get('description', '')}")
+    )
+
+
+def build_monitoring_archive(articles, *, as_of, latest_brief, media_config):
+    """날짜별 종합 모니터링과 추천을 모아 최근 3일의 다시보기 목록을 만든다."""
+    from monitoring import score_monitoring_candidate, select_daily_monitoring_articles
+    from pr_brief import KST, build_pr_brief, recent_brief_articles
+
+    as_of = as_of.astimezone(KST)
+    today = as_of.date()
+    by_day = {(today - timedelta(days=offset)).isoformat(): [] for offset in range(ARCHIVE_DAYS)}
+    for article in recent_brief_articles(articles, as_of=as_of, days=ARCHIVE_DAYS):
+        by_day[article["pub_date"]].append(article)
+
+    recent_picks = {
+        pick["url"]: pick for picks in latest_brief.values() for pick in picks
+    }
+    archive = {}
+    for day, candidates in by_day.items():
+        day_end = datetime.combine(datetime.fromisoformat(day).date(), time.max, KST)
+        day_brief = build_pr_brief(candidates, as_of=min(as_of, day_end))
+        picks = {pick["url"]: pick for view in day_brief.values() for pick in view}
+        selected = select_daily_monitoring_articles(deepcopy(candidates), media_config=media_config)
+        merged = {article["url"]: article for article in selected}
+        for article in candidates:
+            url = article["url"]
+            if url not in merged and (url in picks or url in recent_picks):
+                merged[url] = score_monitoring_candidate(dict(article))
+            if url in merged and (pick := recent_picks.get(url) or picks.get(url)):
+                merged[url]["_brief_kind"] = pick["kind"]
+        archive[day] = sorted(
+            merged.values(), key=lambda article: article.get("pub_datetime") or day, reverse=True,
+        )
+    return archive
 
 
 def today_kst() -> str:

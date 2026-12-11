@@ -6,6 +6,7 @@ import pytest
 
 import monitoring
 from industry_trends import INDUSTRY_SEARCH_TERMS
+from monitoring_tab_helpers import build_monitoring_archive, is_security_article
 
 from pr_brief import BRIEF_LIMIT, KST, briefing_window, build_pr_brief
 from scripts.compare_pr_brief import load_industry_sample, load_sample, restore_candidate
@@ -224,3 +225,36 @@ def test_industry_search_terms_are_opt_in_and_do_not_repeat_existing_queries():
             start, now, media_config={}, _cfg=cfg, include_industry_trends=True,
         )
         assert [call.kwargs["keyword"] for call in fetch.call_args_list] == list(INDUSTRY_SEARCH_TERMS)
+
+
+def test_archive_keeps_the_third_day_without_changing_recent_recommendations():
+    rows = load_sample() + load_industry_sample()
+    candidates = [restore_candidate(row, {}) for row in rows]
+    as_of = datetime(2026, 12, 11, 11, tzinfo=KST)
+    brief = build_pr_brief(candidates, as_of=as_of)
+    archive = build_monitoring_archive(candidates, as_of=as_of, latest_brief=brief, media_config={})
+    assert list(archive) == ["2026-12-11", "2026-12-10", "2026-12-09"]
+    assert all(article["pub_date"] == date for date, articles in archive.items() for article in articles)
+    day_three = {article["title"]: article for article in archive["2026-12-09"]}
+    assert any("게이트키퍼" in title for title in day_three)
+    assert not any("게이트키퍼" in pick["title"] for picks in brief.values() for pick in picks)
+    archive_urls = {article["url"] for items in archive.values() for article in items}
+    assert {pick["url"] for picks in brief.values() for pick in picks} <= archive_urls
+    security = [title for title, article in day_three.items() if is_security_article(article)]
+    assert any("AI 안전법" in title for title in security)
+    assert not any("투트랙" in title for title in security)
+
+
+def test_archive_date_partition_preserves_same_title_on_two_different_days():
+    start, end = briefing_window(REVIEW_TIME, days=3)
+    articles = [
+        {"title": "기업 보안 시장 동향 보고서", "url": f"https://example.com/{index}", "_dt": stamp}
+        for index, stamp in enumerate([start - timedelta(seconds=1), start, start + timedelta(days=1)])
+    ]
+    response = {"articles": articles}
+    cfg = {"groups": {"ai_ax": {"enabled": True, "queries": [{"text": "기업 보안", "enabled": True}]}}}
+    with patch.object(monitoring, "fetch_articles_for_keyword", return_value=response):
+        actual = monitoring.fetch_daily_monitoring_candidates(
+            start, end, media_config={}, _cfg=cfg, exact_window=True, separate_title_dates=True,
+        )
+    assert [row["url"] for row in actual] == [articles[1]["url"], articles[2]["url"]]

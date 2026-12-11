@@ -225,14 +225,15 @@ def _one_each_then_rest(day):
     yield from repeats
 
 
-def briefing_window(as_of):
-    """한국시간 전날 자정부터 조회 시각까지의 발행 범위."""
+def briefing_window(as_of, *, days=2):
+    """오늘을 포함한 한국시간 날짜 수만큼 조회 범위를 계산한다."""
     local = as_of.astimezone(KST)
-    return datetime.combine(local.date() - timedelta(days=1), time.min, KST), local
+    start = local.date() - timedelta(days=days - 1)
+    return datetime.combine(start, time.min, KST), local
 
 
-def recent_brief_articles(articles, *, as_of):
-    start, end = briefing_window(as_of)
+def recent_brief_articles(articles, *, as_of, days=2):
+    start, end = briefing_window(as_of, days=days)
     recent = []
     for article in articles:
         published = article.get("_dt")

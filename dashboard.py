@@ -17,14 +17,15 @@ import github_storage as gh
 import news_fetcher as nf
 from collector import collect_single_keyword
 import monitoring as mon
-from pr_brief import BRIEF_MINIMUM, KST, briefing_window, build_pr_brief, recent_brief_articles
-from pr_brief_ui import render_pr_brief
+from pr_brief import BRIEF_MINIMUM, KST, briefing_window, build_pr_brief
+from pr_brief_ui import render_monitoring_archive, render_pr_brief
 import analytics
 import linkedin_tab
 import instagram_tab
 import monitoring_review_store as mrs
 import naver_searchad as _nsa
 from monitoring_tab_helpers import (
+    ARCHIVE_DAYS, build_monitoring_archive, is_security_article,
     today_kst, monitoring_config_version,
     apply_category_filter, count_by_category, make_widget_key,
     apply_urgency_filter, sort_monitoring_articles,
@@ -1188,29 +1189,25 @@ NOW_STR= datetime.now().strftime("%Y.%m.%d %H:%M")
 SYNC   = "GitHub 동기화" if gh.is_configured() else "로컬 모드"
 MEDIA_CFG = nf.load_media_config()
 
-# ── PR 모니터링 당일 캐시 ─────────────────────────────────────
+# ── PR 모니터링 최근 기사 캐시 ─────────────────────────────────
 _MON_CONFIG_PATH = mon.CONFIG_PATH
 
-@st.cache_data(ttl=1800, show_spinner=False)
-def _get_daily_monitoring_cached(date_key: str, refresh_token: int, config_version: str):
+@st.cache_data(ttl=1800, max_entries=16, show_spinner=False)
+def _get_daily_monitoring_cached(date_key: str, refresh_token: str, config_version: str):
     """
-    KST 오늘과 어제 발행 기사 추천을 30분 캐싱한다.
+    추천과 최근 3일 다시보기가 같은 조회 결과를 사용한다.
     캐시 키: date_key(KST 날짜) / refresh_token(강제 새로고침) / config_version(설정 해시)
     """
     cid, csc = _get_naver_creds()
-    _start, _end = briefing_window(datetime.now(KST))
+    _start, _end = briefing_window(datetime.now(KST), days=ARCHIVE_DAYS)
     collected = mon.fetch_daily_monitoring_candidates(
-        _start, _end, cid=cid, csc=csc, media_config=MEDIA_CFG,
+        _start, _end, display_per_query=100, cid=cid, csc=csc, media_config=MEDIA_CFG,
         include_vendor_portfolio=True, include_industry_trends=True, exact_window=True,
+        separate_title_dates=True,
     )
-    candidates = recent_brief_articles(collected, as_of=_end)
-    brief = build_pr_brief(candidates, as_of=_end)
-    selected = mon.select_daily_monitoring_articles(
-        candidates, target_count=15, max_count=20, media_config=MEDIA_CFG
-    )
-    updated_at = _end
-    stats = {"candidate_count": len(candidates), "selected_count": len(selected), "brief": brief}
-    return selected, updated_at, stats
+    brief = build_pr_brief(collected, as_of=_end)
+    archive = build_monitoring_archive(collected, as_of=_end, latest_brief=brief, media_config=MEDIA_CFG)
+    return brief, archive, _end
 
 st.markdown(f"""
 <div class="kd-header">
@@ -2470,8 +2467,8 @@ with tab2:
 with tab4:
     # ── 세션 상태 초기화 ────────────────────────────────
     for _k, _v in [("t4_results", {}), ("t4_last_fetch", None),
-                   ("t4_clusters", {}), ("t4_mon_kws", []),
-                   ("t4_mon_history", []), ("mon_refresh_token", 0),
+                     ("t4_clusters", {}), ("t4_mon_kws", []),
+                     ("t4_mon_history", []), ("mon_refresh_token", ""),
                    ("mon_cat_filter", "전체"),
                    ("mon_risk_only", False), ("mon_sort_by", "우선순위순"),
                    ("mon_review_filter", "전체")]:
@@ -2519,13 +2516,13 @@ with tab4:
         with _mhdr_c1:
             st.markdown("""<div class="sh-main">
     <div class="t">PR 기사 추천</div>
-    <div class="s">오늘·어제 발행 기사 (한국시간)</div></div>""",
+    <div class="s">업계·벤더 추천은 오늘과 어제 발행분 (한국시간)</div></div>""",
                         unsafe_allow_html=True)
         with _mhdr_c2:
             st.markdown("<div style='margin-top:1.3rem'></div>", unsafe_allow_html=True)
             if st.button("최신 기사 업데이트", key="mon_refresh_btn", type="secondary",
                          use_container_width=True):
-                st.session_state["mon_refresh_token"] += 1
+                st.session_state["mon_refresh_token"] = datetime.now(KST).isoformat(timespec="microseconds")
                 st.rerun()
 
         _today_key  = today_kst()
@@ -2534,40 +2531,56 @@ with tab4:
 
         _mon_selected  = []
         _mon_updated_at = None
-        _mon_stats = {}
+        _briefs, _archive = {}, {}
         _mon_error     = False
 
-        with st.spinner("오늘과 어제 발행된 뉴스를 조회하고 있습니다."):
+        with st.spinner("최근 3일 발행된 뉴스를 조회하고 있습니다."):
             try:
-                _mon_selected, _mon_updated_at, _mon_stats = _get_daily_monitoring_cached(
+                _briefs, _archive, _mon_updated_at = _get_daily_monitoring_cached(
                     _today_key, _refresh_tok, _cfg_ver
                 )
             except Exception:
                 _mon_error = True
 
         _mon_view = st.radio(
-            "추천 기사 보기", ["업계 동향", "벤더 동향", "전체 모니터링"],
+            "추천 기사 보기", ["업계 동향", "벤더 동향", "최근 3일"],
             horizontal=True, label_visibility="collapsed", key="mon_brief_view",
         )
 
         if _mon_error:
             st.error("모니터링 수집 중 오류가 발생했습니다. "
                      "잠시 후 새로고침하거나 직접 키워드 검색을 이용해 주세요.")
-        elif _mon_view != "전체 모니터링":
+        elif _mon_view != "최근 3일":
             _brief_key = "industry" if _mon_view == "업계 동향" else "vendor"
-            _picks = _mon_stats.get("brief", {}).get(_brief_key, [])
+            _picks = _briefs.get(_brief_key, [])
             _brief_date = _mon_updated_at.strftime("%m.%d %H:%M KST") if _mon_updated_at else ""
-            _brief_caption = f"{_brief_date} 업데이트 · {len(_picks)}건 추천"
+            _brief_caption = f"{_brief_date} 업데이트 · {len(_picks)}건 · SCK 관련성과 기사 근거 기준"
             if 0 < len(_picks) < BRIEF_MINIMUM:
                 _brief_caption += " · 이번 수집분에서 기준을 충족한 기사 전체"
             st.caption(_brief_caption)
             render_pr_brief(_picks, view=_mon_view)
         else:
-            _mon_cnt = len(_mon_selected)
-            _upd_str = (_mon_updated_at.strftime("%Y.%m.%d %H:%M KST")
-                        if _mon_updated_at else "—")
-            st.caption(f"마지막 업데이트: {_upd_str}  ·  최종 선정 {_mon_cnt}건")
+            _date_labels = dict(zip(_archive, ["오늘", "어제", "그제"]))
+            _filter_day, _filter_security, _filter_review = st.columns([3, 1, 1], vertical_alignment="bottom")
+            with _filter_day:
+                _archive_day = st.radio(
+                    "발행일", list(_archive), horizontal=True, key=f"mon_archive_day_{_today_key}",
+                    format_func=lambda day: f"{_date_labels[day]} {day[5:].replace('-', '.')}",
+                    label_visibility="collapsed",
+                )
+            with _filter_security:
+                _security_only = st.checkbox("보안만 보기", key="mon_archive_security")
+            with _filter_review:
+                _show_review = st.checkbox("검토 도구", key="mon_archive_review")
+            _mon_selected = _archive[_archive_day]
+            if _security_only:
+                _mon_selected = [article for article in _mon_selected if is_security_article(article)]
+            _updated = _mon_updated_at.strftime("%m.%d %H:%M")
+            st.caption(f"한국시간 {_archive_day} 발행 · {len(_mon_selected)}건 · {_updated} 조회")
+            if not _show_review:
+                render_monitoring_archive(_mon_selected)
 
+        if not _mon_error and _mon_view == "최근 3일" and _show_review:
             # ── ① 검토 현황 요약 (7단계) ─────────────────────────
             _mon_reviews = _cached_load_reviews()
             _rv_summary  = count_review_summary(_mon_selected, _mon_reviews)
@@ -2586,9 +2599,6 @@ with tab4:
                         f"<div style='font-size:20px;font-weight:800;color:#102A43'>{_val}</div>"
                         f"<div style='font-size:11px;color:#64748B'>{_lbl}</div></div>",
                         unsafe_allow_html=True)
-
-            if _mon_cnt < 10:
-                st.info(f"오늘과 어제 발행분에서 모니터링 기준을 통과한 기사는 총 {_mon_cnt}건입니다.")
 
             # ── ② 카테고리 필터 (캐시 결과에만 적용 — API 재호출 없음) ──
             _ALL_CATS = ["전체","리스크","자사·관계사","경쟁사","기획기사 후보",
