@@ -42,21 +42,13 @@ from news_fetcher import (
     load_media_config,
 )
 
+from vendor_watchlist import VENDOR_SEARCH_TERMS, vendor_in_title
+
 BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config", "monitoring_queries.yaml")
 
 _COMPANY_ENTITIES = ["SCK", "에쓰씨케이", "SCK Corp", "STK", "SPK", "에쓰핀테크놀로지"]
 _COMPETITOR_ENTITIES = ["디모아"]
-
-# 벤더 정규화 맵 (소문자 키워드 → 표준명)
-_VENDOR_MAP = {
-    "microsoft": "Microsoft",
-    "마이크로소프트": "Microsoft",
-    "adobe": "Adobe",
-    "어도비": "Adobe",
-    "autodesk": "Autodesk",
-    "오토데스크": "Autodesk",
-}
 
 # 카테고리 우선순위 (낮은 숫자 = 높은 우선순위)
 _CATEGORY_ORDER = {
@@ -179,6 +171,8 @@ def fetch_daily_monitoring_candidates(
     csc="",
     media_config=None,
     _cfg=None,
+    include_vendor_portfolio=False,
+    exact_window=False,
 ):
     """
     monitoring_queries.yaml의 모든 활성 검색어에 대해
@@ -194,10 +188,22 @@ def fetch_daily_monitoring_candidates(
     cfg    = _cfg if _cfg is not None else _load_monitoring_config()
     active = load_active_queries(cfg)
 
-    date_from = (start_datetime.strftime("%Y-%m-%d")
-                 if hasattr(start_datetime, "strftime") else str(start_datetime)[:10])
-    date_to   = (end_datetime.strftime("%Y-%m-%d")
-                 if hasattr(end_datetime, "strftime") else str(end_datetime)[:10])
+    if include_vendor_portfolio:
+        existing = {item["query"].casefold() for item in active}
+        active.extend(
+            {"group": "vendor", "query": query}
+            for query in VENDOR_SEARCH_TERMS if query.casefold() not in existing
+        )
+
+    if exact_window:
+        # 검색기의 날짜 필터는 UTC다. 먼저 경계 날짜를 모두 가져오고 정확한 발행 시각으로 거른다.
+        date_from = start_datetime.astimezone(timezone.utc).date().isoformat()
+        date_to = end_datetime.astimezone(timezone.utc).date().isoformat()
+    else:
+        date_from = (start_datetime.strftime("%Y-%m-%d")
+                     if hasattr(start_datetime, "strftime") else str(start_datetime)[:10])
+        date_to = (end_datetime.strftime("%Y-%m-%d")
+                   if hasattr(end_datetime, "strftime") else str(end_datetime)[:10])
 
     # ── 검색어별 수집 ─────────────────────────────────────────
     all_articles = []
@@ -215,6 +221,12 @@ def fetch_daily_monitoring_candidates(
             display=display_per_query,
         )
         for art in res.get("articles", []):
+            if exact_window:
+                published = art.get("_dt")
+                if not isinstance(published, datetime) or published.tzinfo is None:
+                    continue
+                if not start_datetime <= published <= end_datetime:
+                    continue
             art["_monitoring_group"] = item["group"]
             art["_source_query"]     = item["query"]
             art["_matched_queries"]  = [f"{item['group']}/{item['query']}"]
@@ -384,10 +396,9 @@ def _merge_monitoring_event_clusters(articles: list) -> list:
 # ══════════════════════════════════════════════════════════════
 
 def _get_vendor_name(article: dict):
-    """제목·요약에 실제로 언급된 주요 벤더명을 반환한다."""
-    text = " ".join((article.get("title", ""), article.get("description", ""))).lower()
-    return next((name for alias, name in _VENDOR_MAP.items()
-                 if re.search(rf"(?<![a-z0-9]){alias}(?![a-z0-9])", text)), None)
+    """제목에 등장한 취급 벤더명을 반환한다."""
+    name, _ = vendor_in_title(article.get("title") or "")
+    return name or None
 
 
 def _determine_category(article: dict, context=None) -> str:

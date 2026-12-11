@@ -17,7 +17,7 @@ import github_storage as gh
 import news_fetcher as nf
 from collector import collect_single_keyword
 import monitoring as mon
-from pr_brief import BRIEF_MINIMUM, build_pr_brief
+from pr_brief import BRIEF_MINIMUM, KST, briefing_window, build_pr_brief, recent_brief_articles
 from pr_brief_ui import render_pr_brief
 import analytics
 import linkedin_tab
@@ -1191,23 +1191,24 @@ MEDIA_CFG = nf.load_media_config()
 # ── PR 모니터링 당일 캐시 ─────────────────────────────────────
 _MON_CONFIG_PATH = mon.CONFIG_PATH
 
-@st.cache_data(ttl=86400, show_spinner=False)
+@st.cache_data(ttl=1800, show_spinner=False)
 def _get_daily_monitoring_cached(date_key: str, refresh_token: int, config_version: str):
     """
-    최근 24시간 PR 모니터링 결과를 캐싱한다.
+    KST 오늘과 어제 발행 기사 추천을 30분 캐싱한다.
     캐시 키: date_key(KST 날짜) / refresh_token(강제 새로고침) / config_version(설정 해시)
     """
     cid, csc = _get_naver_creds()
-    _end   = datetime.now(timezone.utc)
-    _start = _end - timedelta(hours=24)
-    candidates = mon.fetch_daily_monitoring_candidates(
-        _start, _end, cid=cid, csc=csc, media_config=MEDIA_CFG
+    _start, _end = briefing_window(datetime.now(KST))
+    collected = mon.fetch_daily_monitoring_candidates(
+        _start, _end, cid=cid, csc=csc, media_config=MEDIA_CFG,
+        include_vendor_portfolio=True, exact_window=True,
     )
-    brief = build_pr_brief(candidates)
+    candidates = recent_brief_articles(collected, as_of=_end)
+    brief = build_pr_brief(candidates, as_of=_end)
     selected = mon.select_daily_monitoring_articles(
         candidates, target_count=15, max_count=20, media_config=MEDIA_CFG
     )
-    updated_at = _end + timedelta(hours=9)  # KST
+    updated_at = _end
     stats = {"candidate_count": len(candidates), "selected_count": len(selected), "brief": brief}
     return selected, updated_at, stats
 
@@ -2518,11 +2519,11 @@ with tab4:
         with _mhdr_c1:
             st.markdown("""<div class="sh-main">
     <div class="t">PR 기사 추천</div>
-    <div class="s">최근 24시간 수집 기사</div></div>""",
+    <div class="s">오늘·어제 발행 기사 (한국시간)</div></div>""",
                         unsafe_allow_html=True)
         with _mhdr_c2:
             st.markdown("<div style='margin-top:1.3rem'></div>", unsafe_allow_html=True)
-            if st.button("새로고침", key="mon_refresh_btn", type="secondary",
+            if st.button("최신 기사 업데이트", key="mon_refresh_btn", type="secondary",
                          use_container_width=True):
                 st.session_state["mon_refresh_token"] += 1
                 st.rerun()
@@ -2536,7 +2537,7 @@ with tab4:
         _mon_stats = {}
         _mon_error     = False
 
-        with st.spinner("최근 24시간 뉴스를 수집하고 있습니다. 최초 실행에는 시간이 걸릴 수 있습니다."):
+        with st.spinner("오늘과 어제 발행된 뉴스를 조회하고 있습니다."):
             try:
                 _mon_selected, _mon_updated_at, _mon_stats = _get_daily_monitoring_cached(
                     _today_key, _refresh_tok, _cfg_ver
@@ -2587,7 +2588,7 @@ with tab4:
                         unsafe_allow_html=True)
 
             if _mon_cnt < 10:
-                st.info(f"최근 24시간 기준, 모니터링 기준을 통과한 기사는 총 {_mon_cnt}건입니다.")
+                st.info(f"오늘과 어제 발행분에서 모니터링 기준을 통과한 기사는 총 {_mon_cnt}건입니다.")
 
             # ── ② 카테고리 필터 (캐시 결과에만 적용 — API 재호출 없음) ──
             _ALL_CATS = ["전체","리스크","자사·관계사","경쟁사","기획기사 후보",

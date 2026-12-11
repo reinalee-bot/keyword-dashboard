@@ -142,5 +142,41 @@
     "group": "vendor",
     "reference": "",
     "insights": "비판·쟁점"
+  },
+  {
+    "id": "ahn-pqc",
+    "title": "안랩블록체인컴퍼니, 디지털자산 보호 위한 양자내성암호(PQC) 특허 2건 출원",
+    "description": "안랩의 자회사가 디지털자산 지갑과 수탁 서비스 보안을 위한 양자내성암호 기술 특허를 출원했다.",
+    "url": "https://company.ahnlab.com/kr/news/press_release_view.do?seqPressRelease=11351",
+    "media_name": "안랩 뉴스룸",
+    "pub_date": "2026-12-10",
+    "keyword": "안랩",
+    "group": "vendor",
+    "reference": "",
+    "insights": "벤더 전략"
+  },
+  {
+    "id": "microsoft-erp",
+    "title": "엠클라우드브리지, ‘D365 + Ai 365’ 발표…AI 분석부터 승인·ERP 실행까지 연결",
+    "description": "마이크로소프트 다이나믹스 365와 자체 AI 플랫폼을 결합해 AI 분석, 승인, ERP 실행을 연결하는 업무 플랫폼을 발표했다.",
+    "url": "https://www.etnews.com/20261210000500",
+    "media_name": "전자신문",
+    "pub_date": "2026-12-10",
+    "keyword": "마이크로소프트",
+    "group": "vendor",
+    "reference": "",
+    "insights": "벤더 전략"
+  },
+  {
+    "id": "pantone",
+    "title": "팬톤, 2027 올해의 컬러 ‘아쿠아 스플래시’ 선정",
+    "description": "팬톤이 2027년 색상으로 아쿠아 스플래시를 선정했다. 패키지와 디지털 디자인에 적용할 수 있는 색상이며 글로벌 브랜드와 활용 사례를 선보였다.",
+    "url": "https://www.joongang.co.kr/article/25486457",
+    "media_name": "중앙일보",
+    "pub_date": "2026-12-10",
+    "keyword": "팬톤",
+    "group": "vendor",
+    "reference": "",
+    "insights": "벤더 전략"
   }
 ]

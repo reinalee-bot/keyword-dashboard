@@ -1,9 +1,12 @@
 """커뮤니케이션팀과 임직원용 추천을 동일한 수집 기사에서 만든다."""
+from datetime import datetime, time, timedelta, timezone
+from itertools import groupby
 import re
 
 from article_context import DIRECT, INDUSTRY, assess_article_context
 from monitoring import _same_monitoring_event
 from news_fetcher import _title_similarity, strip_html
+from vendor_watchlist import vendor_in_title
 
 
 BRIEF_MINIMUM = 6
@@ -14,29 +17,7 @@ def _match(pattern, text):
     return re.search(pattern, text, re.IGNORECASE)
 
 
-# SCK 사업 소개와 관계사 사업 소개의 이름·제품 표기. 수집 검색어와는 독립적이다.
-_VENDORS = (
-    ("Adobe", "SCK", r"Adobe|(?:한국)?어도비|Firefly|파이어플라이|Photoshop|포토샵|Acrobat|Creative Cloud"),
-    ("Microsoft", "SCK", r"Microsoft|(?:한국)?마이크로소프트|Azure|애저|M365|Copilot|코파일럿"),
-    ("Autodesk", "SCK", r"Autodesk|오토데스크|AutoCAD|Revit|레빗|Fusion 360"),
-    ("AhnLab", "SCK", r"AhnLab|안랩"),
-    ("지란지교소프트", "SCK", r"지란지교소프트|오피스키퍼|오피스넥스트"),
-    ("HackerOne", "SCK", r"HackerOne|해커원"),
-    ("Amplitude", "SCK", r"Amplitude|앰플리튜드"),
-    ("Proofpoint", "STK", r"Proofpoint|프루프포인트"),
-    ("SailPoint", "STK", r"SailPoint|세일포인트"),
-    ("Ivanti", "STK", r"Ivanti|이반티"),
-    ("SealPath", "STK", r"SealPath|씰패스"),
-    ("Dropbox", "STK", r"Dropbox|드롭박스"),
-    ("Splashtop", "STK", r"Splashtop|스플래시탑"),
-    ("Flexera", "STK", r"Flexera|플렉세라"),
-    ("Miro", "STK", r"Miro"),
-    ("Pantone", "STK", r"Pantone|팬톤"),
-    ("모두싸인", "STK", r"모두싸인"),
-    ("갖추", "STK", r"GOTCHOO|갖추(?=[’”'\",\s]|$)"),
-    ("Pearson", "STK", r"Pearson|피어슨"),
-    ("LinkedIn", "STK", r"LinkedIn|링크드인"),
-)
+KST = timezone(timedelta(hours=9))
 _PUBLIC = r"공공(?:시장|기관|\s+SW|\s+소프트웨어|\s*조달)|조달청|나라장터|다수공급자계약|교육청"
 _CLOUD = r"Azure|애저|클라우드|데이터\s*센터|AI\s*인프라|MSP|AI\s*에이전트|FDE"
 _SECURITY = r"보안|권한|인증|개인정보|\bMDR\b"
@@ -44,17 +25,6 @@ _BUSINESS = (
     _PUBLIC + "|" + _CLOUD + "|" + _SECURITY
     + r"|소프트웨어|라이선스|\bSaaS\b|생성형\s*AI|제조\s*AX|업무\s*자동화|고객\s*(?:센터|지원)|콘텐츠\s*제작|파트너\s*(?:사업|전략)"
 )
-
-
-def _vendor_in(title):
-    # 제목에 직접 나온 회사·제품만 벤더 기사로 인정한다.
-    hits = [
-        (found.start(), name, company)
-        for name, company, pattern in _VENDORS
-        if (found := _match(rf"(?<![a-z0-9가-힣])(?:{pattern})(?![a-z0-9])", title))
-    ]
-    _, name, company = min(hits, default=(0, "", ""))
-    return name, company
 
 
 def _business_owner(text, vendor, owner):
@@ -101,15 +71,18 @@ _RULES = (
      r"매출\s*전망|구독\s*매출|사업부\s*매출|AI.{0,18}매출|수주\s*지표|잔여이행의무|파트너\s*매출",
      "실적과 전망을 구분하고 사업별 매출이나 고객 수요 변화에 주목하세요."),
     ("insights", "비판·쟁점", 89, False,
-     r"인상|논란|비판|소송|중단|차질|규제|결함|한계|우려|조사",
+     r"인상|논란|비판|소송|중단|차질|규제|결함|한계|우려|조사|인수.{0,16}재검토|reassess.{0,30}acquisition",
      r"(?:구독|라이선스|크레딧).{0,18}(?:인상|해지|환불|불만|소송|제한)|"
      r"서비스\s*(?:장애|중단)|(?:규제당국|규제기관).{0,16}(?:조사|제재)|"
-     r"(?:저작권|개인정보).{0,15}(?:분쟁|소송|유출)|고객.{0,18}(?:해지|전환|비용\s*부담)",
+     r"(?:저작권|개인정보).{0,15}(?:분쟁|소송|유출)|고객.{0,18}(?:해지|전환|비용\s*부담)|"
+     r"인수.{0,15}(?:가격|절차|조건).{0,20}(?:문제|우려|재검토)",
      "보도에서 확인된 사실과 평가를 분리하고 고객 문의 가능성을 살펴보세요."),
     ("insights", "벤더 전략", 84, True,
-     r"전략|연동|통합|지원\s*종료|개편|라이선스\s*변경|파트너\s*프로그램",
+     r"전략|연동|통합|지원\s*종료|개편|라이선스\s*변경|파트너\s*프로그램|"
+     r"ERP\s*실행|특허.{0,10}출원|올해의\s*(?:컬러|색)",
      r"외부\s*AI|로컬\s*MCP|원본\s*(?:작업\s*)?파일|파트너\s*(?:교육|지원|프로그램)|"
-     r"(?:라이선스|구독료|과금).{0,15}(?:변경|개편|정책)|기술\s*지원\s*종료|기업\s*고객",
+     r"(?:라이선스|구독료|과금).{0,15}(?:변경|개편|정책)|기술\s*지원\s*종료|기업\s*고객|"
+     r"ERP\s*실행|디지털자산.{0,25}(?:양자내성암호|PQC)|디자인.{0,14}(?:브랜드\s*협업|적용|트렌드)",
      "기능 공개 단계와 고객·파트너가 실제 적용할 수 있는 범위를 확인하세요."),
     ("insights", "시장·운영 동향", 82, False,
      r"전망|보고서|기고|실증|전환|공사\s*중단|역량\s*확보|업무를 다시 설계|파트너\s*(?:데이|십)",
@@ -141,7 +114,7 @@ def _qualify(article):
     if not (title and article.get("url")):
         return []
     text = f"{title} {description}"
-    vendor, owner = _vendor_in(title)
+    vendor, owner = vendor_in_title(title)
     context = assess_article_context(article)
     business = _match(_BUSINESS, text) or context.label in {INDUSTRY, DIRECT}
     if not (business or vendor):
@@ -170,6 +143,8 @@ def _qualify(article):
             stage = "시험·공개 단계"
         elif kind == "도입·실증" and _match(r"실증", text):
             stage = "실증"
+        elif _match(r"특허.{0,10}출원", text):
+            stage = "특허 출원"
         elif _match(_FORECAST, text):
             stage = "전망"
         elif kind == "세미나·행사" and _match(_SYNTHETIC_STAGE, title) and not _match(r"성료|열었다|개최했다", text):
@@ -202,13 +177,20 @@ def _same_story(pick, previous):
     )
 
 
-def _representatives(picks, *, prefer_examples=False):
+def _representatives(picks, *, prefer_examples=False, diversify_vendors=False):
     def rank_key(pick):
         bonus = 10 if prefer_examples and pick["section"] == "reference" else 0
-        return (pick["_score"] + bonus, pick.get("pub_date") or "")
+        return (pick["pub_date"], pick["_score"] + bonus)
 
+    ranked = sorted(picks, key=rank_key, reverse=True)
+    if diversify_vendors:
+        ranked = [
+            pick
+            for _, day in groupby(ranked, key=lambda row: row["pub_date"])
+            for pick in _one_each_then_rest(day)
+        ]
     selected = []
-    for pick in sorted(picks, key=rank_key, reverse=True):
+    for pick in ranked:
         if any(_same_story(pick, previous) for previous in selected):
             continue
         selected.append(pick)
@@ -217,16 +199,58 @@ def _representatives(picks, *, prefer_examples=False):
     return selected
 
 
-def build_pr_brief(articles):
-    """추가 조회 없이 기존 후보 기사에서 두 추천 목록을 만든다."""
-    industry, vendors = [], []
+def _one_each_then_rest(day):
+    seen = set()
+    repeats = []
+    for pick in day:
+        if pick["vendor"] in seen:
+            repeats.append(pick)
+        else:
+            seen.add(pick["vendor"])
+            yield pick
+    yield from repeats
+
+
+def briefing_window(as_of):
+    """한국시간 전날 자정부터 조회 시각까지의 발행 범위."""
+    local = as_of.astimezone(KST)
+    return datetime.combine(local.date() - timedelta(days=1), time.min, KST), local
+
+
+def recent_brief_articles(articles, *, as_of):
+    start, end = briefing_window(as_of)
+    recent = []
     for article in articles:
+        published = article.get("_dt")
+        if isinstance(published, datetime) and published.tzinfo is not None:
+            local = published.astimezone(KST)
+            if start <= local <= end:
+                recent.append({
+                    **article, "pub_date": local.date().isoformat(),
+                    "pub_datetime": local.strftime("%Y-%m-%d %H:%M"),
+                })
+            continue
+        # 날짜만 저장된 검증 자료를 허용한다. 발행일이 없거나 형식이 틀린 자료는 표시하지 않는다.
+        try:
+            date_value = datetime.strptime(article.get("pub_date") or "", "%Y-%m-%d").date()
+        except (TypeError, ValueError):
+            continue
+        if start.date() <= date_value <= end.date():
+            recent.append(article)
+    return recent
+
+
+def build_pr_brief(articles, *, as_of=None):
+    """최신 기사만 사용하며, 지정 벤더가 제목에 있으면 벤더 동향으로 분류한다."""
+    as_of = as_of if as_of is not None else datetime.now(KST)
+    industry, vendors = [], []
+    for article in recent_brief_articles(articles, as_of=as_of):
         for pick in _qualify(article):
-            if pick["section"] == "reference" or not pick["vendor"]:
-                industry.append(pick)
             if pick["vendor"]:
                 vendors.append(pick)
+            else:
+                industry.append(pick)
     return {
         "industry": _representatives(industry, prefer_examples=True),
-        "vendor": _representatives(vendors),
+        "vendor": _representatives(vendors, diversify_vendors=True),
     }
