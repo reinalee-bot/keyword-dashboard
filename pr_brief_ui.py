@@ -1,40 +1,63 @@
-"""추천 기사 카드 화면."""
+"""업계·벤더 동향 목록을 간결한 기사 카드로 표시한다."""
 from html import escape
 from urllib.parse import urlsplit
 
 import streamlit as st
 
 
-def render_pr_brief(picks, *, reference):
+_GRID_STYLE = """
+<style>
+.pr-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.85rem; }
+.pr-list article {
+    min-width:0; display:flex; flex-direction:column; gap:0.48rem;
+    padding:1rem; border:1px solid #b6c8d0; border-radius:0.8rem;
+    color:inherit;
+}
+.pr-list .pr-kind { color:inherit; font-size:0.77rem; font-weight:720; }
+.pr-list .pr-title {
+    font-size:1.04rem; font-weight:730; line-height:1.38; overflow-wrap:anywhere;
+}
+.pr-list .pr-title a { color:inherit; text-decoration-thickness:0.06em; text-underline-offset:0.18em; }
+.pr-list .pr-meta { opacity:0.83; font-size:0.76rem; }
+.pr-list .pr-reason { font-size:0.88rem; margin:0 0 0.32rem; }
+.pr-list details { margin-top:auto; border-top:1px solid #b6c8d0; padding-top:0.42rem; font-size:0.8rem; }
+.pr-list summary { cursor:pointer; font-weight:650; }
+.pr-list details p { margin:0.4rem 0 0; }
+@media (max-width:960px) { .pr-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:580px) { .pr-list { grid-template-columns:minmax(0,1fr); } }
+</style>
+"""
+
+
+def _article_card(pick):
+    meta = " · ".join(
+        pick[key] for key in ("vendor", "company", "media_name", "pub_date", "stage") if pick[key]
+    )
+    title = escape(pick["title"])
+    url = pick["url"]
+    try:
+        parsed = urlsplit(url)
+        if parsed.scheme in {"https", "http"} and parsed.netloc:
+            title = f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{title}</a>'
+    except ValueError:
+        pass
+    action_label = "우리 팀이 준비할 자료" if pick["section"] == "reference" else "우리가 확인할 점"
+    return (
+        f'<article><div class="pr-kind">{escape(pick["kind"])}</div>'
+        f'<div class="pr-title">{title}</div>'
+        f'<div class="pr-meta">{escape(meta)}</div>'
+        f'<p class="pr-reason">{escape(pick["reason"])}</p>'
+        f'<details><summary>기사 근거와 활용 보기</summary>'
+        f'<p><b>기사 근거</b> <small>({escape(pick["evidence_source"])})</small> '
+        f'{escape(pick["evidence"])}</p>'
+        f'<p><b>{action_label}</b> {escape(pick["action"])}</p></details></article>'
+    )
+
+
+def render_pr_brief(picks, *, view):
     if not picks:
-        message = (
-            "이번 수집분에서 공유 기준을 충족한 PR 참고 기사를 찾지 못했습니다."
-            if reference else "이번 수집분에서 근거가 구체적인 업계·벤더 동향을 찾지 못했습니다."
-        )
-        st.info(message)
+        st.info(f"이번 수집분에는 추천 기준을 충족한 {view} 기사가 없습니다.")
         return
 
-    action_label = "우리 팀이 준비할 자료" if reference else "우리가 확인할 점"
-    for pick in picks:
-        meta = " · ".join(
-            pick[key] for key in ("kind", "company", "vendor", "media_name", "pub_date", "stage")
-            if pick[key]
-        )
-        title = escape(pick["title"])
-        url = pick["url"]
-        try:
-            parsed = urlsplit(url)
-            if parsed.scheme in {"https", "http"} and parsed.netloc:
-                title = f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{title}</a>'
-        except ValueError:
-            pass
-        with st.container(border=True):
-            st.markdown(
-                f"<div style='font-size:0.82rem;color:#536477'>{escape(meta)}</div>"
-                f"<div style='font-size:1.06rem;font-weight:700;margin:0.28rem 0 0.5rem'>{title}</div>"
-                f"<div style='margin-bottom:0.25rem'><b>기사 근거</b> "
-                f"<small>({escape(pick['evidence_source'])})</small> {escape(pick['evidence'])}</div>"
-                f"<div style='margin-bottom:0.25rem'><b>SCK에서 볼 이유</b> {escape(pick['reason'])}</div>"
-                f"<div><b>{action_label}</b> {escape(pick['action'])}</div>",
-                unsafe_allow_html=True,
-            )
+    cards = "".join(_article_card(pick) for pick in picks)
+    st.html(f'{_GRID_STYLE}<section class="pr-list" aria-label="{escape(view, quote=True)}">{cards}</section>')

@@ -17,7 +17,7 @@ import github_storage as gh
 import news_fetcher as nf
 from collector import collect_single_keyword
 import monitoring as mon
-from pr_brief import build_pr_brief
+from pr_brief import BRIEF_MINIMUM, build_pr_brief
 from pr_brief_ui import render_pr_brief
 import analytics
 import linkedin_tab
@@ -2545,7 +2545,7 @@ with tab4:
                 _mon_error = True
 
         _mon_view = st.radio(
-            "추천 기사 보기", ["PR 참고 기사", "업계·벤더 동향", "전체 모니터링"],
+            "추천 기사 보기", ["업계 동향", "벤더 동향", "전체 모니터링"],
             horizontal=True, label_visibility="collapsed", key="mon_brief_view",
         )
 
@@ -2553,12 +2553,14 @@ with tab4:
             st.error("모니터링 수집 중 오류가 발생했습니다. "
                      "잠시 후 새로고침하거나 직접 키워드 검색을 이용해 주세요.")
         elif _mon_view != "전체 모니터링":
-            _is_reference = _mon_view == "PR 참고 기사"
-            _brief_key = "reference" if _is_reference else "insights"
+            _brief_key = "industry" if _mon_view == "업계 동향" else "vendor"
             _picks = _mon_stats.get("brief", {}).get(_brief_key, [])
             _brief_date = _mon_updated_at.strftime("%m.%d %H:%M KST") if _mon_updated_at else ""
-            st.caption(f"{_brief_date} 업데이트 · {_mon_stats.get('candidate_count', 0)}건 중 {len(_picks)}건 추천")
-            render_pr_brief(_picks, reference=_is_reference)
+            _brief_caption = f"{_brief_date} 업데이트 · {len(_picks)}건 추천"
+            if 0 < len(_picks) < BRIEF_MINIMUM:
+                _brief_caption += " · 이번 수집분에서 기준을 충족한 기사 전체"
+            st.caption(_brief_caption)
+            render_pr_brief(_picks, view=_mon_view)
         else:
             _mon_cnt = len(_mon_selected)
             _upd_str = (_mon_updated_at.strftime("%Y.%m.%d %H:%M KST")

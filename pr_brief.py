@@ -6,6 +6,10 @@ from monitoring import _same_monitoring_event
 from news_fetcher import _title_similarity, strip_html
 
 
+BRIEF_MINIMUM = 6
+BRIEF_LIMIT = 8
+
+
 def _match(pattern, text):
     return re.search(pattern, text, re.IGNORECASE)
 
@@ -181,35 +185,48 @@ def _qualify(article):
     return picks
 
 
-def _rank_key(pick):
-    return (pick["_score"], pick.get("pub_date") or "")
+def _event_subject(title):
+    plain = re.sub(r"^(?:\s*\[[^\]]+\]\s*)+", "", title)
+    subject, separator, _ = plain.partition(",")
+    return " ".join(subject.casefold().split()) if separator else ""
 
 
-def _representatives(picks, limit, *, distinct_types=False):
+def _same_story(pick, previous):
+    if pick["url"] == previous["url"] or _title_similarity(pick["title"], previous["title"]) >= 0.9:
+        return True
+    subject = _event_subject(pick["title"])
+    return (
+        pick["kind"] == previous["kind"] and bool(subject)
+        and subject == _event_subject(previous["title"])
+        and _same_monitoring_event(pick, previous)
+    )
+
+
+def _representatives(picks, *, prefer_examples=False):
+    def rank_key(pick):
+        bonus = 10 if prefer_examples and pick["section"] == "reference" else 0
+        return (pick["_score"] + bonus, pick.get("pub_date") or "")
+
     selected = []
-    for pick in sorted(picks, key=_rank_key, reverse=True):
-        if any(
-            pick["url"] == previous["url"]
-            or _title_similarity(pick["title"], previous["title"]) >= 0.9
-            or (pick["kind"] == previous["kind"] and _same_monitoring_event(pick, previous))
-            for previous in selected
-        ):
-            continue
-        if distinct_types and any(pick["kind"] == previous["kind"] for previous in selected):
+    for pick in sorted(picks, key=rank_key, reverse=True):
+        if any(_same_story(pick, previous) for previous in selected):
             continue
         selected.append(pick)
-        if len(selected) == limit:
+        if len(selected) == BRIEF_LIMIT:
             break
     return selected
 
 
 def build_pr_brief(articles):
     """추가 조회 없이 기존 후보 기사에서 두 추천 목록을 만든다."""
-    options = {"reference": [], "insights": []}
+    industry, vendors = [], []
     for article in articles:
         for pick in _qualify(article):
-            options[pick["section"]].append(pick)
+            if pick["section"] == "reference" or not pick["vendor"]:
+                industry.append(pick)
+            if pick["vendor"]:
+                vendors.append(pick)
     return {
-        "reference": _representatives(options["reference"], 3, distinct_types=True),
-        "insights": _representatives(options["insights"], 5),
+        "industry": _representatives(industry, prefer_examples=True),
+        "vendor": _representatives(vendors),
     }

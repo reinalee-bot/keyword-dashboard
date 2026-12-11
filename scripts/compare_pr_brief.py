@@ -53,7 +53,7 @@ def main():
     print("\n기존 모니터링")
     for rank, article in enumerate(existing, 1):
         print(f"{rank} | {article['id']} | {article['_monitoring_category']} | {article['title']}")
-    for section, title in (("reference", "PR 참고 기사"), ("insights", "업계·벤더 동향")):
+    for section, title in (("industry", "업계 동향"), ("vendor", "벤더 동향")):
         print(f"\n{title}")
         for rank, article in enumerate(views[section], 1):
             print(f"{rank} | {article['kind']} | {article['company']} | {article['title']}")
