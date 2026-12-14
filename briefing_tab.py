@@ -218,14 +218,20 @@ def _show_summary(summary: dict):
     rows = []
     for item in items:
         badge = " 🔸" if item.get("is_minor") else ""
+        g_flag = " ▲구글도" if item.get("google_also_rising") else ""
+        g_pct  = item.get("google_change_pct")
+        g_str  = f" ({g_pct:+.1f}%)" if g_pct is not None else ""
         rows.append({
-            "주제어":      item.get("group_name", "") + badge,
-            "출처":        "네이버" if item.get("source") == "naver" else "구글",
-            "증감률(%)":   item.get("change_pct", ""),
-            "기준일":      item.get("date_basis", ""),
-            "Layer":       item.get("layer", ""),
-            "관련사":      item.get("companies", ""),
-            "벤더":        item.get("vendors", ""),
+            "주제어":        item.get("group_name", "") + badge,
+            "증감률(%)":     item.get("change_pct", ""),
+            "최근값":        item.get("latest_value", ""),
+            "avg7":          item.get("avg7", ""),
+            "0인날(최근7)":  item.get("zero_days_7", ""),
+            "구글":          g_flag + g_str,
+            "기준일":        item.get("date_basis", ""),
+            "Layer":         item.get("layer", ""),
+            "관련사":        item.get("companies", ""),
+            "벤더":          item.get("vendors", ""),
         })
 
     display_df = pd.DataFrame(rows)
@@ -243,7 +249,7 @@ def _show_summary(summary: dict):
 
     styled = display_df.style.map(_color_change, subset=["증감률(%)"])
     st.dataframe(styled, use_container_width=True, hide_index=True)
-    st.caption("🔸 is_minor=True: 20% 미만이지만 상위 3개 채움")
+    st.caption("🔸 is_minor=True: 20% 미만이지만 상위 3개 채움 · ▲구글도: 같은 묶음 구글 +10% 이상")
 
 
 def _show_summary_placeholder(summary: dict):

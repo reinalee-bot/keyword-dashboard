@@ -1,85 +1,50 @@
 {
-  "generated_at": "2026-12-14T17:38:33.409420",
+  "generated_at": "2026-12-14T17:45:12.997166",
   "items": [
     {
+      "group_name": "원격 접속 프로그램",
+      "source": "naver",
+      "change_pct": 26.0,
+      "latest_value": 64.29,
+      "avg7": 51.02,
+      "zero_days_7": 0,
+      "date_basis": "2026-12-11",
+      "layer": "B",
+      "companies": "STK",
+      "vendors": "Splashtop",
+      "google_also_rising": false,
+      "google_change_pct": null,
+      "is_minor": false
+    },
+    {
+      "group_name": "AI 에이전트",
+      "source": "naver",
+      "change_pct": 2.52,
+      "latest_value": 85.73,
+      "avg7": 83.63,
+      "zero_days_7": 0,
+      "date_basis": "2026-12-13",
+      "layer": "A",
+      "companies": "SCK;STK;S.Pin;SPK",
+      "vendors": "Microsoft;Microsoft Copilot;SailPoint",
+      "google_also_rising": true,
+      "google_change_pct": 35.48,
+      "is_minor": true
+    },
+    {
       "group_name": "Azure",
-      "source": "google",
-      "change_pct": 124.0,
-      "date_basis": "2026-12-14",
+      "source": "naver",
+      "change_pct": -0.62,
+      "latest_value": 25.6,
+      "avg7": 25.76,
+      "zero_days_7": 0,
+      "date_basis": "2026-12-13",
       "layer": "C",
       "companies": "SCK;S.Pin",
       "vendors": "Microsoft",
-      "is_minor": false
-    },
-    {
-      "group_name": "Adobe Creative Cloud",
-      "source": "google",
-      "change_pct": 122.73,
-      "date_basis": "2026-12-14",
-      "layer": "C",
-      "companies": "SCK",
-      "vendors": "Adobe",
-      "is_minor": false
-    },
-    {
-      "group_name": "Revit",
-      "source": "google",
-      "change_pct": 94.22,
-      "date_basis": "2026-12-14",
-      "layer": "C",
-      "companies": "SCK",
-      "vendors": "Autodesk",
-      "is_minor": false
-    },
-    {
-      "group_name": "MS 365",
-      "source": "google",
-      "change_pct": 81.68,
-      "date_basis": "2026-12-14",
-      "layer": "C",
-      "companies": "SCK",
-      "vendors": "Microsoft",
-      "is_minor": false
-    },
-    {
-      "group_name": "Adobe Firefly",
-      "source": "google",
-      "change_pct": 78.43,
-      "date_basis": "2026-12-14",
-      "layer": "C",
-      "companies": "SCK",
-      "vendors": "Adobe",
-      "is_minor": false
-    },
-    {
-      "group_name": "건축 설계",
-      "source": "google",
-      "change_pct": 72.31,
-      "date_basis": "2026-12-14",
-      "layer": "A",
-      "companies": "SCK",
-      "vendors": "Autodesk",
-      "is_minor": false
-    },
-    {
-      "group_name": "Ivanti",
-      "source": "naver",
-      "change_pct": 71.7,
-      "date_basis": "2026-12-02",
-      "layer": "C",
-      "companies": "STK",
-      "vendors": "Ivanti",
-      "is_minor": false
-    },
-    {
-      "group_name": "업무 자동화",
-      "source": "google",
-      "change_pct": 61.54,
-      "date_basis": "2026-12-14",
-      "layer": "A",
-      "companies": "SCK;STK",
-      "vendors": "Microsoft;모두싸인",
-      "is_minor": false
+      "google_also_rising": true,
+      "google_change_pct": 124.0,
+      "is_minor": true
     }
   ]
 }

@@ -1,11 +1,11 @@
 ﻿status,datalab_check,layer,group_name,keywords,google_term,companies,vendors,action,priority,pilot_pair,note
 수집,,A,생성형 AI,생성형AI|생성형 AI|생성형 인공지능|생성 AI|Generative AI,생성형 AI,SCK;S.Pin;SPK,Adobe;Microsoft,문서·이미지 생성 업무 사례를 기획한다.,우선,,한국어·영문 동의어를 보강. 생성 AI는 Microsoft 한국어 설명에서 확인. 국내 검색에서 거의 쓰지 않는 영문 약칭(Gen AI·GenAI)은 제외. https://www.microsoft.com/ko-kr/ai/ai-101/what-is-generative-ai
 수집,,A,AI 에이전트,AI 에이전트|AI에이전트|AI agent|에이전틱 AI|에이전틱AI|Agentic AI|에이전틱 인공지능,AI 에이전트,SCK;STK;S.Pin;SPK,Microsoft;Microsoft Copilot;SailPoint,업무 위임과 승인 경계를 설명하는 콘텐츠를 만든다.,우선,,전자신문 12/5 보도는 AI 에이전트 생태계와 에이전틱 AI를 같은 산업 흐름에서 다룸. 에이전틱 AI는 시스템·방법론까지 포함할 수 있어 관련 검색어를 점검. https://www.etnews.com/20261204000248 영문 복수형(AI agents)은 국내 검색 잡음이라 제외. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
-수집,,A,업무 자동화,업무 자동화|업무자동화|사무 업무 자동화|반복 업무 자동화,업무 자동화,SCK;STK,Microsoft;모두싸인,메일·계약 등 반복 업무 자동화 예시를 정리한다.,우선,,사무자동화 단독은 자격증 검색과 겹칠 수 있어 보류. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
+수집,,A,업무 자동화,업무 자동화|업무자동화|사무 업무 자동화|반복 업무 자동화,,SCK;STK,Microsoft;모두싸인,메일·계약 등 반복 업무 자동화 예시를 정리한다.,우선,,사무자동화 단독은 자격증 검색과 겹칠 수 있어 보류. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
 수집,,A,기업 정보보안,기업 정보보안|기업 정보 보안|기업용 정보보안,,SCK;STK,안랩;지란지교소프트;Proofpoint,기업 고객용 보안 점검 콘텐츠를 편성한다.,우선,,기업 대상 표현으로 구성. 일반 표현 정보보안은 비교 행에서 관찰. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
 수집,,A,기업용 클라우드,기업용 클라우드|기업 클라우드|기업용클라우드|기업용 클라우드 서비스,,SCK;STK,Microsoft;Dropbox,기업용 클라우드 도입 상담 질문을 정리한다.,우선,,기업용 서비스 문맥을 유지. 클라우드 단독은 비교 행에서 관찰. 영문 enterprise cloud는 국내 검색이 거의 없어 제외. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
 수집,,A,업무 협업 도구,업무 협업 도구|업무 협업 툴|기업 협업툴|업무용 협업툴|업무 협업툴,,SCK;STK,Microsoft;Miro;Dropbox,회의·문서·기획별 협업 도구 활용 예시를 만든다.,관찰,,업무·기업 문맥을 유지. 협업툴 단독은 비교 행에서 관찰. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
-수집,"탈락 41/52주 → 대체 건축 설계 통과 0/52주 (데이터랩 주간 52주 점검, 2026-12-14)",A,건축 설계,건축 설계,건축 설계,SCK,Autodesk,건축 고객의 설계 도구 선택 기준을 설명한다.,관찰,,건축 분야 기준. CAD나 BIM 단독은 제품군 또는 적용 범위가 달라 보류. 설계사무소·교육·채용 검색이 섞일 수 있어 관찰로 낮춤. 원래 묶음 이름: 건축 설계 소프트웨어.
+수집,"탈락 41/52주 → 대체 건축 설계 통과 0/52주 (데이터랩 주간 52주 점검, 2026-12-14)",A,건축 설계,건축 설계,,SCK,Autodesk,건축 고객의 설계 도구 선택 기준을 설명한다.,관찰,,건축 분야 기준. CAD나 BIM 단독은 제품군 또는 적용 범위가 달라 보류. 설계사무소·교육·채용 검색이 섞일 수 있어 관찰로 낮춤. 원래 묶음 이름: 건축 설계 소프트웨어.
 수집,,A,이미지 생성 AI,이미지 생성 AI|AI 이미지 생성|AI 이미지 만들기|AI 이미지 생성기|AI 그림 생성,AI 이미지 생성,SCK,Adobe,디자인팀이 검토할 이미지 생성 활용 예시를 만든다.,우선,,생성 목적을 유지. 이미지 편집·사진 보정은 제외.
 수집,,A,원격 근무 솔루션,원격 근무 솔루션|원격근무 솔루션|재택근무 IT 솔루션|원격근무 도구,,STK,Splashtop,기업의 원격 근무 환경 점검 가이드를 만든다.,관찰,,도구·솔루션 문맥을 유지. 원격근무 단독은 비교 행에서 관찰. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
 수집,,A,웹·앱 사용자 행동 분석,웹 사용자 행동 분석|앱 사용자 행동 분석|디지털 사용자 행동 분석|웹 유저 행동 분석|앱 유저 행동 분석,,SCK,Amplitude,가입·구매 과정의 이탈을 설명하는 콘텐츠를 기획한다.,관찰,,웹·앱 문맥의 유저 표기를 보강. 사용자 행동 분석 단독은 비교 행에서 관찰.
@@ -22,22 +22,22 @@
 수집,,B,CAD 도면 자동화,CAD 도면 자동화|캐드 도면 자동화|캐드 도면 작업 자동화|캐드 도면 작성 자동화,,SCK,Autodesk,반복 도면 작업을 줄이는 짧은 시연을 만든다.,우선,,도면 작업으로 한정. CAD 자동화 단독은 설계·제조 전반으로 확대될 수 있어 제외.
 수집,,B,AI PDF 요약,AI PDF 요약|PDF 요약 AI|PDF 자동 요약|PDF AI 요약|PDF 요약해주는 AI,,SCK,Adobe,PDF 요약과 원문 대조 방법을 안내한다.,우선,,Adobe Acrobat 12/9 공식 글의 PDF 요약해주는 AI 표현을 추가. https://www.adobe.com/kr/acrobat/roc/blog/ai-pdf-summary-to-podcast.html
 수집,,C,MS 365,MS 365|MS365|Microsoft 365|마이크로소프트 365|M365,Microsoft 365,SCK,Microsoft,구독 구성과 고객별 도입 문의를 점검한다.,우선,,"Microsoft 최우선. M365 단독은 다른 뜻으로 거의 쓰이지 않아 포함하고, M365 라이선스는 M365에 포함되므로 제외. Office 365는 구 제품명이라 보류."
-수집,,C,Microsoft Copilot,Microsoft Copilot|MS 코파일럿|마이크로소프트 코파일럿|코파일럿 MS|Microsoft 코파일럿|MS Copilot,Microsoft Copilot,SCK;S.Pin;SPK,Microsoft,기업 고객의 코파일럿 적용 질문을 콘텐츠로 정리한다.,우선,,Microsoft 최우선. Microsoft 공식 뉴스의 한·영 표기를 반영. 코파일럿·Copilot 단독은 비교 행에만 사용. https://news.microsoft.com/events/ko/ignite/2026/book-of-news/ SCK는 Microsoft 고객 대화로 연결.
-수집,,C,Microsoft Teams,Microsoft Teams|MS 팀즈|마이크로소프트 팀즈|팀즈,Microsoft Teams,SCK,Microsoft,회의와 채팅 활용 교육 주제를 선정한다.,우선,,Microsoft 우선. Microsoft Ignite 2026 공식 자료에서 한·영 제품 표기와 팀즈 약칭을 확인. 영문 Teams 단독은 제외. https://news.microsoft.com/events/ko/ignite/2026/book-of-news/
+수집,,C,Microsoft Copilot,Microsoft Copilot|MS 코파일럿|마이크로소프트 코파일럿|코파일럿 MS|Microsoft 코파일럿|MS Copilot,,SCK;S.Pin;SPK,Microsoft,기업 고객의 코파일럿 적용 질문을 콘텐츠로 정리한다.,우선,,Microsoft 최우선. Microsoft 공식 뉴스의 한·영 표기를 반영. 코파일럿·Copilot 단독은 비교 행에만 사용. https://news.microsoft.com/events/ko/ignite/2026/book-of-news/ SCK는 Microsoft 고객 대화로 연결.
+수집,,C,Microsoft Teams,Microsoft Teams|MS 팀즈|마이크로소프트 팀즈|팀즈,,SCK,Microsoft,회의와 채팅 활용 교육 주제를 선정한다.,우선,,Microsoft 우선. Microsoft Ignite 2026 공식 자료에서 한·영 제품 표기와 팀즈 약칭을 확인. 영문 Teams 단독은 제외. https://news.microsoft.com/events/ko/ignite/2026/book-of-news/
 수집,,C,OneDrive,OneDrive|원드라이브|MS 원드라이브|마이크로소프트 원드라이브,OneDrive,SCK,Microsoft,파일 동기화와 공유 기능의 고객 FAQ를 점검한다.,우선,,Microsoft 우선. 벤더를 명시한 한국어 변형을 보강.
 수집,,C,AutoCAD,AutoCAD|오토캐드|오토 캐드,AutoCAD,SCK,Autodesk,설계 고객용 교육이나 작업 효율화 소재를 선정한다.,우선,,SCK 우선. 캐드 단독은 여러 제품과 기술 범주를 포함해 제외.
-수집,,C,Adobe Firefly,Adobe Firefly|어도비 파이어플라이|어도비 Firefly|Adobe 파이어플라이,Adobe Firefly,SCK,Adobe,이미지 생성 워크플로 데모 소재를 선정한다.,우선,,SCK 우선. Firefly·파이어플라이 단독은 동명 제품이나 작품과 겹칠 수 있어 제외.
-수집,,C,Adobe Creative Cloud,Adobe Creative Cloud|어도비 크리에이티브 클라우드|어도비 CC|Adobe CC|Creative Cloud,Adobe Creative Cloud,SCK,Adobe,팀별 디자인 도구 구성과 구독 문의를 점검한다.,우선,,SCK 우선. Adobe를 명시한 CC만 사용하고 CC 단독은 제외.
-수집,,C,안랩 V3,안랩 V3|안랩V3|AhnLab V3|안랩 V3 백신,안랩 V3,SCK,안랩,기업용 단말 보안 문의와 관련 FAQ를 점검한다.,우선,,SCK 우선. V3 단독은 버전 표기와 동명 제품이 섞일 수 있어 제외.
-수집,"통과 0/52주 (데이터랩 주간 52주 점검, 2026-12-14)",C,오피스키퍼,오피스키퍼|오피스 키퍼|지란지교 오피스키퍼|지란지교소프트 오피스키퍼,오피스키퍼,SCK,지란지교소프트,문서 유출 방지 상담 소재를 정리한다.,우선,,SCK 우선. 공식 벤더명을 붙인 변형을 보강.
-수집,,C,Splashtop,Splashtop|스플래시탑|스플래시 탑,Splashtop,STK,Splashtop,원격 지원과 원격 근무 활용 콘텐츠를 기획한다.,관찰,,제품 고유명 변형을 유지. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
-수집,"탈락 51/52주 → 대체 Miro 통과 0/52주 (데이터랩 주간 52주 점검, 2026-12-14)",C,Miro,Miro,Miro,STK,Miro,워크숍과 기획 회의용 데모를 만든다.,관찰,,협업·화이트보드 문맥을 붙임. 미로 단독은 일반 명사와 겹쳐 제외. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14). 영문 Miro만 사용. 한글 미로는 게임·퍼즐 검색과 섞여 제외. 동명 검색이 섞일 수 있음. 원래 묶음 이름: Miro 협업 도구.
-수집,,C,Dropbox,Dropbox|드롭박스|드롭 박스,Dropbox,STK,Dropbox,팀 파일 공유와 폴더 관리 활용 콘텐츠를 기획한다.,관찰,,영문 Drop box는 일반적인 투입함을 뜻할 수 있어 띄어쓰기 변형을 추가하지 않음. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
-수집,,C,Ivanti,Ivanti|이반티|아이반티,Ivanti,STK,Ivanti,단말·패치 관리 문의와 보안 공지 대응 콘텐츠를 점검한다.,관찰,,"제품 취약점 보안 공지 뉴스로 단기 급등할 수 있어, 오르면 이슈 성격을 먼저 확인. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14)."
-수집,,C,Azure,Azure|애저|MS Azure|Microsoft Azure|마이크로소프트 애저|애저 클라우드,Microsoft Azure,SCK;S.Pin,Microsoft,클라우드 전환·Azure 도입 문의와 상담 소재를 점검한다.,우선,,Microsoft 우선. S.Pin·SPK 범위(Microsoft)에 해당. 영문 Azure 단독은 색상 이름과 겹칠 수 있으나 국내 검색은 대부분 Microsoft 제품이라 포함.
-수집,,C,Adobe Acrobat,Adobe Acrobat|어도비 아크로뱃|Acrobat Pro|아크로뱃 프로|Acrobat Reader|아크로뱃 리더,Adobe Acrobat,SCK,Adobe,PDF 업무·구독 문의와 AI 기능 소개 소재를 점검한다.,우선,,아크로뱃 단독은 곡예(acrobat) 뜻과 겹쳐 제품 문맥을 붙임.
-수집,,C,Revit,Revit|레빗|Autodesk Revit|오토데스크 레빗,Revit,SCK,Autodesk,건축 고객용 BIM 교육·전환 소재를 선정한다.,우선,,Autodesk 건축 주력 제품.
-수집,"통과 0/52주 (데이터랩 주간 52주 점검, 2026-12-14)",C,Amplitude,Amplitude Analytics|앰플리튜드|앰플리튜드 애널리틱스|Amplitude 분석,Amplitude Analytics,SCK,Amplitude,웹·앱 데이터 분석 도입 상담 소재를 정리한다.,관찰,,Amplitude 단독은 물리 용어(진폭)와 겹쳐 제외.
+수집,,C,Adobe Firefly,Adobe Firefly|어도비 파이어플라이|어도비 Firefly|Adobe 파이어플라이,,SCK,Adobe,이미지 생성 워크플로 데모 소재를 선정한다.,우선,,SCK 우선. Firefly·파이어플라이 단독은 동명 제품이나 작품과 겹칠 수 있어 제외.
+수집,,C,Adobe Creative Cloud,Adobe Creative Cloud|어도비 크리에이티브 클라우드|어도비 CC|Adobe CC|Creative Cloud,,SCK,Adobe,팀별 디자인 도구 구성과 구독 문의를 점검한다.,우선,,SCK 우선. Adobe를 명시한 CC만 사용하고 CC 단독은 제외.
+수집,,C,안랩 V3,안랩 V3|안랩V3|AhnLab V3|안랩 V3 백신,,SCK,안랩,기업용 단말 보안 문의와 관련 FAQ를 점검한다.,우선,,SCK 우선. V3 단독은 버전 표기와 동명 제품이 섞일 수 있어 제외.
+수집,"통과 0/52주 (데이터랩 주간 52주 점검, 2026-12-14)",C,오피스키퍼,오피스키퍼|오피스 키퍼|지란지교 오피스키퍼|지란지교소프트 오피스키퍼,,SCK,지란지교소프트,문서 유출 방지 상담 소재를 정리한다.,우선,,SCK 우선. 공식 벤더명을 붙인 변형을 보강.
+수집,,C,Splashtop,Splashtop|스플래시탑|스플래시 탑,,STK,Splashtop,원격 지원과 원격 근무 활용 콘텐츠를 기획한다.,관찰,,제품 고유명 변형을 유지. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
+수집,"탈락 51/52주 → 대체 Miro 통과 0/52주 (데이터랩 주간 52주 점검, 2026-12-14)",C,Miro,Miro,,STK,Miro,워크숍과 기획 회의용 데모를 만든다.,관찰,,협업·화이트보드 문맥을 붙임. 미로 단독은 일반 명사와 겹쳐 제외. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14). 영문 Miro만 사용. 한글 미로는 게임·퍼즐 검색과 섞여 제외. 동명 검색이 섞일 수 있음. 원래 묶음 이름: Miro 협업 도구.
+수집,,C,Dropbox,Dropbox|드롭박스|드롭 박스,,STK,Dropbox,팀 파일 공유와 폴더 관리 활용 콘텐츠를 기획한다.,관찰,,영문 Drop box는 일반적인 투입함을 뜻할 수 있어 띄어쓰기 변형을 추가하지 않음. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14).
+수집,,C,Ivanti,Ivanti|이반티|아이반티,,STK,Ivanti,단말·패치 관리 문의와 보안 공지 대응 콘텐츠를 점검한다.,관찰,,"제품 취약점 보안 공지 뉴스로 단기 급등할 수 있어, 오르면 이슈 성격을 먼저 확인. STK 벤더는 STK 홈페이지 벤더 목록에서 확인(2026-12-14)."
+수집,,C,Azure,Azure|애저|MS Azure|Microsoft Azure|마이크로소프트 애저|애저 클라우드,,SCK;S.Pin,Microsoft,클라우드 전환·Azure 도입 문의와 상담 소재를 점검한다.,우선,,Microsoft 우선. S.Pin·SPK 범위(Microsoft)에 해당. 영문 Azure 단독은 색상 이름과 겹칠 수 있으나 국내 검색은 대부분 Microsoft 제품이라 포함.
+수집,,C,Adobe Acrobat,Adobe Acrobat|어도비 아크로뱃|Acrobat Pro|아크로뱃 프로|Acrobat Reader|아크로뱃 리더,,SCK,Adobe,PDF 업무·구독 문의와 AI 기능 소개 소재를 점검한다.,우선,,아크로뱃 단독은 곡예(acrobat) 뜻과 겹쳐 제품 문맥을 붙임.
+수집,,C,Revit,Revit|레빗|Autodesk Revit|오토데스크 레빗,,SCK,Autodesk,건축 고객용 BIM 교육·전환 소재를 선정한다.,우선,,Autodesk 건축 주력 제품.
+수집,"통과 0/52주 (데이터랩 주간 52주 점검, 2026-12-14)",C,Amplitude,Amplitude Analytics|앰플리튜드|앰플리튜드 애널리틱스|Amplitude 분석,,SCK,Amplitude,웹·앱 데이터 분석 도입 상담 소재를 정리한다.,관찰,,Amplitude 단독은 물리 용어(진폭)와 겹쳐 제외.
 수집,,PILOT,정보보안,정보보안|정보 보안,,SCK;STK,안랩;지란지교소프트;Proofpoint,기업 정보보안 묶음과 검색 지수 제공 여부와 추이를 비교한다.,비교,기업 정보보안,일반 비교어. 보안 자격증·채용·교육이나 개인 보안 검색이 섞일 수 있음. 비교 전용: 화면에 표시하지 않음.
 수집,,PILOT,협업툴,협업툴|협업 툴,,SCK;STK,Microsoft;Miro;Dropbox,업무 협업 도구 묶음과 검색 지수 제공 여부와 추이를 비교한다.,비교,업무 협업 도구,일반 비교어. 개인 프로젝트·학교 팀 과제·무료 도구 추천 검색이 섞일 수 있음. 비교 전용: 화면에 표시하지 않음.
 수집,,PILOT,원격근무,원격근무|원격 근무,,STK,Splashtop,원격 근무 솔루션 묶음과 검색 지수 제공 여부와 추이를 비교한다.,비교,원격 근무 솔루션,일반 비교어. 원격근무 채용·노동정책·근무제 검색이 섞일 수 있음. 비교 전용: 화면에 표시하지 않음.

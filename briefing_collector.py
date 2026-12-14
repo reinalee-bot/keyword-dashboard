@@ -401,9 +401,14 @@ def collect_google(keyword_rows: list[dict], months_back: int) -> tuple[list[dic
 
 def build_summary():
     """
-    가장 최근 요청(request_window 별 최신 collected_at)의 데이터로만 요약 생성.
-    priority='비교' 제외, change_pct >= +20% 상위 8개.
-    3개 미만이면 상위 3개를 is_minor=true 로 채움.
+    선정 규칙 (가장 최근 요청 데이터 기준):
+      1. 네이버를 기본 출처로 삼음 — 구글 단독 후보 불가
+      2. avg7 < 10 인 행 제외 (기준값 너무 작으면 증감률 의미 없음)
+      3. 최근 7행 중 value==0 이 3일 이상인 묶음 제외
+      4. 상위 8개 (change_pct >= +20%) 선정
+      5. 같은 묶음의 구글 change_pct >= +10% 이면 google_also_rising=true 로 함께 표시
+      6. 3개 미만이면 상위 3개를 is_minor=true 로 채움
+      7. 각 항목에 avg7, latest_value, zero_days_7 포함
     """
     df = _load_trends()
     if df.empty:
@@ -415,45 +420,59 @@ def build_summary():
         print("  [summary] 데이터 없음 → 빈 JSON")
         return
 
-    df["value"]      = pd.to_numeric(df["value"],      errors="coerce")
-    df["change_pct"] = pd.to_numeric(df["change_pct"], errors="coerce")
-    df["date_basis"] = pd.to_datetime(df["date_basis"], errors="coerce")
-    df["collected_at_dt"] = pd.to_datetime(df["collected_at"], errors="coerce")
+    df["value"]           = pd.to_numeric(df["value"],           errors="coerce")
+    df["avg7"]            = pd.to_numeric(df["avg7"],            errors="coerce")
+    df["change_pct"]      = pd.to_numeric(df["change_pct"],      errors="coerce")
+    df["date_basis"]      = pd.to_datetime(df["date_basis"],     errors="coerce")
+    df["collected_at_dt"] = pd.to_datetime(df["collected_at"],   errors="coerce")
 
-    # priority='비교' 제외
-    df = df[df["priority"].str.strip() != "비교"]
+    df_ok = df[
+        (df["fetch_status"] == "ok") &
+        (df["priority"].str.strip() != "비교")
+    ].copy()
 
-    # 가장 최근 request_window 의 collected_at 를 group_name+source 별로 선택
-    # → 같은 group_name 이 여러 요청 창에 있을 경우 가장 최근 것만 사용
-    latest_per_group = (
-        df.dropna(subset=["collected_at_dt"])
-          .sort_values("collected_at_dt", ascending=False)
-          .drop_duplicates(subset=["group_name", "source"])
+    # group_name+source 별 최신 collected_at 의 모든 행 선택
+    latest_coll = (
+        df_ok.dropna(subset=["collected_at_dt"])
+             .groupby(["group_name", "source"])["collected_at_dt"]
+             .max()
+             .reset_index()
+             .rename(columns={"collected_at_dt": "max_coll"})
+    )
+    df_latest = df_ok.merge(latest_coll, on=["group_name", "source"])
+    df_latest  = df_latest[df_latest["collected_at_dt"] == df_latest["max_coll"]]
+
+    # group_name+source 별 통계 계산
+    def _group_stats(grp):
+        g = grp.sort_values("date_basis", ascending=True)
+        last_row  = g.iloc[-1]
+        last_7    = g.tail(7)
+        zero_days = int((last_7["value"] == 0).sum()) + int(last_7["value"].isna().sum())
+        return pd.Series({
+            "latest_value": last_row["value"],
+            "latest_date":  last_row["date_basis"],
+            "avg7":         last_row["avg7"],
+            "change_pct":   last_row["change_pct"],
+            "zero_days_7":  zero_days,
+            "layer":        last_row["layer"],
+        })
+
+    stats = (
+        df_latest.groupby(["group_name", "source"])
+                 .apply(_group_stats)
+                 .reset_index()
     )
 
-    # 각 group_name+source 에서 그 요청 창의 가장 마지막 date_basis 행 선택
-    rows_for_summary = []
-    for _, meta_row in latest_per_group.iterrows():
-        req_win = meta_row.get("request_window", "")
-        coll_at = meta_row["collected_at"]
-        mask = (
-            (df["group_name"] == meta_row["group_name"])
-            & (df["source"]     == meta_row["source"])
-            & (df["collected_at"] == coll_at)
-            & (df["fetch_status"] == "ok")
-        )
-        sub = df[mask].dropna(subset=["date_basis"]).sort_values("date_basis", ascending=False)
-        if sub.empty:
-            continue
-        rows_for_summary.append(sub.iloc[0])
+    naver_stats  = stats[stats["source"] == "naver"].copy()
+    google_stats = stats[stats["source"] == "google"].copy()
 
-    if not rows_for_summary:
-        SUMMARY_JSON.write_text(
-            json.dumps({"generated_at": datetime.now().isoformat(), "items": [], "note": "ok 행 없음"},
-                       ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-        return
+    # 필터: avg7 >= 10, zero_days_7 < 3, change_pct 존재
+    naver_cand = naver_stats[
+        naver_stats["avg7"].notna() &
+        (naver_stats["avg7"] >= 10) &
+        (naver_stats["zero_days_7"] < 3) &
+        naver_stats["change_pct"].notna()
+    ].sort_values("change_pct", ascending=False)
 
     # keywords.csv 에서 companies·vendors 연결
     kw_map: dict[str, dict] = {}
@@ -462,33 +481,50 @@ def build_summary():
             for row in csv.DictReader(f):
                 kw_map[row["group_name"]] = row
 
-    items = []
-    for row in rows_for_summary:
-        if pd.isna(row.get("change_pct")):
-            continue
-        orig = kw_map.get(row["group_name"], {})
-        items.append({
-            "group_name":  row["group_name"],
-            "source":      row["source"],
-            "change_pct":  round(float(row["change_pct"]), 2),
-            "date_basis":  row["date_basis"].strftime("%Y-%m-%d"),
-            "layer":       row.get("layer", orig.get("layer", "")),
-            "companies":   orig.get("companies", ""),
-            "vendors":     orig.get("vendors", ""),
-            "is_minor":    False,
-        })
+    def _build_item(row, is_minor: bool) -> dict:
+        gname = row["group_name"]
+        orig  = kw_map.get(gname, {})
 
-    items.sort(key=lambda x: x["change_pct"], reverse=True)
-    significant = [i for i in items if i["change_pct"] >= 20.0][:8]
+        # 구글 동반 상승 체크 (change_pct >= 10%)
+        g_rows = google_stats[google_stats["group_name"] == gname]
+        google_also_rising = False
+        google_change_pct  = None
+        if not g_rows.empty:
+            g = g_rows.iloc[0]
+            if pd.notna(g["change_pct"]) and float(g["change_pct"]) >= 10.0:
+                google_also_rising = True
+                google_change_pct  = round(float(g["change_pct"]), 2)
 
+        return {
+            "group_name":         gname,
+            "source":             "naver",
+            "change_pct":         round(float(row["change_pct"]), 2),
+            "latest_value":       round(float(row["latest_value"]), 2),
+            "avg7":               round(float(row["avg7"]), 2),
+            "zero_days_7":        int(row["zero_days_7"]),
+            "date_basis":         row["latest_date"].strftime("%Y-%m-%d"),
+            "layer":              row.get("layer", orig.get("layer", "")),
+            "companies":          orig.get("companies", ""),
+            "vendors":            orig.get("vendors", ""),
+            "google_also_rising": google_also_rising,
+            "google_change_pct":  google_change_pct,
+            "is_minor":           is_minor,
+        }
+
+    # 상위 8개 (change_pct >= 20%)
+    significant = [
+        _build_item(row, False)
+        for _, row in naver_cand[naver_cand["change_pct"] >= 20.0].head(8).iterrows()
+    ]
+
+    # 3개 미만이면 상위 3개로 채움 (is_minor=True)
     if len(significant) < 3:
-        for item in items[:3]:
-            already = any(x["group_name"] == item["group_name"] and x["source"] == item["source"]
-                          for x in significant)
-            if not already:
-                item_copy = dict(item)
-                item_copy["is_minor"] = True
-                significant.append(item_copy)
+        selected_names = {i["group_name"] for i in significant}
+        for _, row in naver_cand.head(10).iterrows():
+            if row["group_name"] in selected_names:
+                continue
+            significant.append(_build_item(row, True))
+            selected_names.add(row["group_name"])
             if len(significant) >= 3:
                 break
 
