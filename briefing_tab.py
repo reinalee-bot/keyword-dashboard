@@ -31,9 +31,10 @@ def _load_trends() -> pd.DataFrame:
     df = pd.read_csv(TRENDS_CSV, dtype=str)
     if df.empty:
         return df
-    df["value"]      = pd.to_numeric(df["value"],      errors="coerce")
-    df["change_pct"] = pd.to_numeric(df["change_pct"], errors="coerce")
-    df["date_basis"] = pd.to_datetime(df["date_basis"], errors="coerce")
+    df["value"]        = pd.to_numeric(df["value"],        errors="coerce")
+    df["change_pct"]   = pd.to_numeric(df["change_pct"],   errors="coerce")
+    df["date_basis"]   = pd.to_datetime(df["date_basis"],  errors="coerce")
+    df["collected_at"] = pd.to_datetime(df["collected_at"], errors="coerce")
     return df
 
 
