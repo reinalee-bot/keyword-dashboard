@@ -19,6 +19,7 @@ import monitoring as mon
 import analytics
 import linkedin_tab
 import instagram_tab
+import briefing_tab
 import monitoring_review_store as mrs
 import naver_searchad as _nsa
 from monitoring_tab_helpers import (
@@ -1225,20 +1226,21 @@ st.markdown(f"""
   <div class="kd-hero-sub">주요 뉴스와 키워드 흐름을 모니터링하고, PR 활용 가능한 이슈와 소재를 발굴합니다.</div>
 </div>""", unsafe_allow_html=True)
 
-tab1,tab2,tab3,tab4,tab5,tab6 = st.tabs([
+tab1,tab2,tab3,tab4,tab5,tab6,tab7 = st.tabs([
     "📊 모니터링 현황",
     "📈 추이 분석·발굴",
     "🗂️ PR 활용 관리",
     "📰 관련 뉴스 수집",
     "📣 LinkedIn 키워드·콘텐츠 성과",
     "📸 Instagram 콘텐츠 성과",
+    "🔍 브리핑 키워드(시범)",
 ])
 
 # 탭 상태 복원: rerun 후에도 사용자가 마지막으로 선택한 탭 유지
 # URL query param (?tab=N) 을 source of truth로 사용 — sessionStorage는 fallback
 try:
     _restore_idx = int(st.query_params.get("tab", "0"))
-    if _restore_idx < 0 or _restore_idx > 5:
+    if _restore_idx < 0 or _restore_idx > 6:
         _restore_idx = 0
 except (ValueError, TypeError):
     _restore_idx = 0
@@ -3512,6 +3514,13 @@ with tab5:
 # ════════════════════════════════════════════════════════
 with tab6:
     instagram_tab.render(prefix="ig_")
+
+
+# ════════════════════════════════════════════════════════
+# TAB 7 · 브리핑 키워드(시범)
+# ════════════════════════════════════════════════════════
+with tab7:
+    briefing_tab.render()
 
 
 # ── 푸터 ─────────────────────────────────────────────────

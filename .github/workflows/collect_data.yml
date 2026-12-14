@@ -56,3 +56,33 @@ jobs:
             git push
             echo "✅ 새 데이터 GitHub에 저장 완료"
           fi
+
+      # 6. 구글 429 충돌 방지: 기존 수집 완료 후 2분 대기
+      - name: 브리핑 수집 전 대기 (2분)
+        run: sleep 120
+
+      # 7. 브리핑 키워드 수집 실행
+      #    기존 수집 결과에 영향 없도록 continue-on-error 설정
+      #    구글·네이버 인증 정보는 기존 Secrets 재사용 (별도 추가 없음)
+      - name: 브리핑 키워드 수집 실행
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: python briefing_collector.py
+        continue-on-error: true
+
+      # 8. 브리핑 결과 커밋·푸시 (기존 trends.csv 는 건드리지 않음)
+      - name: 브리핑 데이터 커밋 및 푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/briefing_trends.csv data/trends_summary.json
+          if git diff --staged --quiet; then
+            echo "브리핑 새 데이터 없음 — 커밋 건너뜀"
+          else
+            git commit -m "브리핑 자동 수집: $(date +'%Y-%m-%d')"
+            git pull --rebase origin main
+            git push
+            echo "✅ 브리핑 데이터 GitHub에 저장 완료"
+          fi
+        continue-on-error: true
