@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-14T17:45:12.997166",
+  "items": [
+    {
+      "group_name": "원격 접속 프로그램",
+      "source": "naver",
+      "change_pct": 26.0,
+      "latest_value": 64.29,
+      "avg7": 51.02,
+      "zero_days_7": 0,
+      "date_basis": "2026-12-11",
+      "layer": "B",
+      "companies": "STK",
+      "vendors": "Splashtop",
+      "google_also_rising": false,
+      "google_change_pct": null,
+      "is_minor": false
+    },
+    {
+      "group_name": "AI 에이전트",
+      "source": "naver",
+      "change_pct": 2.52,
+      "latest_value": 85.73,
+      "avg7": 83.63,
+      "zero_days_7": 0,
+      "date_basis": "2026-12-13",
+      "layer": "A",
+      "companies": "SCK;STK;S.Pin;SPK",
+      "vendors": "Microsoft;Microsoft Copilot;SailPoint",
+      "google_also_rising": true,
+      "google_change_pct": 35.48,
+      "is_minor": true
+    },
+    {
+      "group_name": "Azure",
+      "source": "naver",
+      "change_pct": -0.62,
+      "latest_value": 25.6,
+      "avg7": 25.76,
+      "zero_days_7": 0,
+      "date_basis": "2026-12-13",
+      "layer": "C",
+      "companies": "SCK;S.Pin",
+      "vendors": "Microsoft",
+      "google_also_rising": true,
+      "google_change_pct": 124.0,
+      "is_minor": true
+    }
+  ]
+}

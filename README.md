@@ -4,6 +4,38 @@ SCK·STK 커뮤니케이션팀의 키워드 트렌드 KPI 대시보드입니다.
 
 ---
 
+## 백업 태그 (feature/briefing-keywords 작업 직전)
+
+| 태그 | 생성일 | 설명 |
+|---|---|---|
+| `backup-before-briefing-keywords` | 2026-12-14 | 브리핑 키워드 추가 전 main 상태 |
+
+### 작업 전 기존 설정 파일 목록
+
+| 파일 | 용도 |
+|---|---|
+| `keywords.py` | 기존 추적 키워드 목록 |
+| `collector.py` | 기존 네이버·구글 트렌드 수집기 |
+| `.github/workflows/collect_data.yml` | 기존 GitHub Actions 워크플로 |
+
+### 작업 전 기존 데이터 CSV 목록
+
+| 파일 | 용도 |
+|---|---|
+| `data/trends.csv` | 기존 트렌드 수집 결과 |
+| `data/tracked_keywords.csv` | 추가 추적 키워드 |
+| `data/monthly_manual.csv` | 월간 수동 입력 데이터 |
+| `data/monitoring_reviews.csv` | 모니터링 검토 기록 |
+| `data/applied_content.csv` | PR 활용 콘텐츠 |
+| `data/news_utilization.csv` | 뉴스 활용 현황 |
+| `data/linkedin_posts.csv` | LinkedIn 게시물 성과 |
+| `data/linkedin_visitors.csv` | LinkedIn 방문자 현황 |
+| `data/instagram_post_snapshots.csv` | Instagram 게시물 성과 |
+
+> 위 파일들은 feature/briefing-keywords 작업에서 수정·삭제하지 않습니다.
+
+---
+
 ## 기능 변경 이력
 
 ### 1단계 — 기본 트렌드 추이 (기존)
