@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T04:07:05.049040",
+  "generated_at": "2026-12-21T04:39:54.669699",
   "items": [
     {
       "group_name": "원격 접속 프로그램",
@@ -19,11 +19,11 @@
     {
       "group_name": "이미지 생성 AI",
       "source": "naver",
-      "change_pct": -23.2,
-      "latest_value": 57.33,
-      "avg7": 74.65,
+      "change_pct": -13.89,
+      "latest_value": 63.61,
+      "avg7": 73.87,
       "zero_days_7": 0,
-      "date_basis": "2026-12-19",
+      "date_basis": "2026-12-20",
       "layer": "A",
       "companies": "SCK",
       "vendors": "Adobe",
@@ -32,18 +32,18 @@
       "is_minor": true
     },
     {
-      "group_name": "Revit",
+      "group_name": "Azure",
       "source": "naver",
-      "change_pct": -29.83,
-      "latest_value": 14.41,
-      "avg7": 20.54,
+      "change_pct": -28.87,
+      "latest_value": 27.77,
+      "avg7": 39.04,
       "zero_days_7": 0,
-      "date_basis": "2026-12-19",
+      "date_basis": "2026-12-20",
       "layer": "C",
-      "companies": "SCK",
-      "vendors": "Autodesk",
+      "companies": "SCK;S.Pin",
+      "vendors": "Microsoft",
       "google_also_rising": true,
-      "google_change_pct": 94.22,
+      "google_change_pct": 124.0,
       "is_minor": true
     }
   ]
