@@ -1,50 +1,50 @@
 {
-  "generated_at": "2026-12-21T04:39:54.669699",
+  "generated_at": "2026-12-22T05:58:19.447753",
   "items": [
     {
-      "group_name": "원격 접속 프로그램",
+      "group_name": "Adobe Acrobat",
       "source": "naver",
-      "change_pct": -9.26,
-      "latest_value": 50.0,
-      "avg7": 55.1,
+      "change_pct": 35.13,
+      "latest_value": 71.18,
+      "avg7": 52.67,
       "zero_days_7": 0,
-      "date_basis": "2026-12-18",
-      "layer": "B",
-      "companies": "STK",
-      "vendors": "Splashtop",
-      "google_also_rising": false,
-      "google_change_pct": null,
-      "is_minor": true
-    },
-    {
-      "group_name": "이미지 생성 AI",
-      "source": "naver",
-      "change_pct": -13.89,
-      "latest_value": 63.61,
-      "avg7": 73.87,
-      "zero_days_7": 0,
-      "date_basis": "2026-12-20",
-      "layer": "A",
+      "date_basis": "2026-12-21",
+      "layer": "C",
       "companies": "SCK",
       "vendors": "Adobe",
-      "google_also_rising": false,
-      "google_change_pct": null,
-      "is_minor": true
+      "google_also_rising": true,
+      "google_change_pct": 11.36,
+      "is_minor": false
     },
     {
-      "group_name": "Azure",
+      "group_name": "Microsoft Teams",
       "source": "naver",
-      "change_pct": -28.87,
-      "latest_value": 27.77,
-      "avg7": 39.04,
+      "change_pct": 34.29,
+      "latest_value": 55.34,
+      "avg7": 41.21,
       "zero_days_7": 0,
-      "date_basis": "2026-12-20",
+      "date_basis": "2026-12-21",
       "layer": "C",
-      "companies": "SCK;S.Pin",
+      "companies": "SCK",
       "vendors": "Microsoft",
       "google_also_rising": true,
-      "google_change_pct": 124.0,
-      "is_minor": true
+      "google_change_pct": 53.66,
+      "is_minor": false
+    },
+    {
+      "group_name": "AutoCAD",
+      "source": "naver",
+      "change_pct": 27.56,
+      "latest_value": 34.64,
+      "avg7": 27.15,
+      "zero_days_7": 0,
+      "date_basis": "2026-12-21",
+      "layer": "C",
+      "companies": "SCK",
+      "vendors": "Autodesk",
+      "google_also_rising": true,
+      "google_change_pct": 63.55,
+      "is_minor": false
     }
   ]
 }
