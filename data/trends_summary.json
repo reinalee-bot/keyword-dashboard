@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T05:05:25.765491",
+  "generated_at": "2026-12-26T05:03:26.630978",
   "items": [
     {
       "group_name": "원격 접속 프로그램",
@@ -17,33 +17,33 @@
       "is_minor": false
     },
     {
-      "group_name": "이미지 생성 AI",
+      "group_name": "Revit",
       "source": "naver",
-      "change_pct": 17.92,
-      "latest_value": 88.73,
-      "avg7": 75.25,
+      "change_pct": 0.91,
+      "latest_value": 23.47,
+      "avg7": 23.26,
       "zero_days_7": 0,
-      "date_basis": "2026-12-24",
-      "layer": "A",
+      "date_basis": "2026-12-25",
+      "layer": "C",
       "companies": "SCK",
-      "vendors": "Adobe",
-      "google_also_rising": false,
-      "google_change_pct": null,
+      "vendors": "Autodesk",
+      "google_also_rising": true,
+      "google_change_pct": 94.22,
       "is_minor": true
     },
     {
-      "group_name": "OneDrive",
+      "group_name": "Azure",
       "source": "naver",
-      "change_pct": 7.65,
-      "latest_value": 79.25,
-      "avg7": 73.62,
+      "change_pct": -4.71,
+      "latest_value": 33.62,
+      "avg7": 35.28,
       "zero_days_7": 0,
-      "date_basis": "2026-12-24",
+      "date_basis": "2026-12-25",
       "layer": "C",
-      "companies": "SCK",
+      "companies": "SCK;S.Pin",
       "vendors": "Microsoft",
-      "google_also_rising": false,
-      "google_change_pct": null,
+      "google_also_rising": true,
+      "google_change_pct": 124.0,
       "is_minor": true
     }
   ]
