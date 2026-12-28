@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T04:53:01.556714",
+  "generated_at": "2026-12-28T05:20:20.833050",
   "items": [
     {
       "group_name": "원격 접속 프로그램",
@@ -17,33 +17,33 @@
       "is_minor": false
     },
     {
-      "group_name": "이미지 생성 AI",
-      "source": "naver",
-      "change_pct": -9.68,
-      "latest_value": 70.29,
-      "avg7": 77.83,
-      "zero_days_7": 0,
-      "date_basis": "2026-12-26",
-      "layer": "A",
-      "companies": "SCK",
-      "vendors": "Adobe",
-      "google_also_rising": false,
-      "google_change_pct": null,
-      "is_minor": true
-    },
-    {
       "group_name": "Azure",
       "source": "naver",
-      "change_pct": -13.64,
-      "latest_value": 30.02,
-      "avg7": 34.76,
+      "change_pct": -6.75,
+      "latest_value": 32.56,
+      "avg7": 34.91,
       "zero_days_7": 0,
-      "date_basis": "2026-12-26",
+      "date_basis": "2026-12-27",
       "layer": "C",
       "companies": "SCK;S.Pin",
       "vendors": "Microsoft",
       "google_also_rising": true,
       "google_change_pct": 124.0,
+      "is_minor": true
+    },
+    {
+      "group_name": "이미지 생성 AI",
+      "source": "naver",
+      "change_pct": -9.06,
+      "latest_value": 72.4,
+      "avg7": 79.61,
+      "zero_days_7": 0,
+      "date_basis": "2026-12-27",
+      "layer": "A",
+      "companies": "SCK",
+      "vendors": "Adobe",
+      "google_also_rising": false,
+      "google_change_pct": null,
       "is_minor": true
     }
   ]
