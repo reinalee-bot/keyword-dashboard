@@ -1284,6 +1284,36 @@ with tab1:
     st.markdown("""<div class="sh-main"><div class="t">모니터링 현황</div>
 <div class="s">이번 달 등록 키워드, 반영 현황, 기사 수집 상태를 요약해 확인합니다.</div></div>""",
                 unsafe_allow_html=True)
+    st.markdown("""<div class="sh-sub"><div class="t">2026 온드미디어 KPI</div>
+<div class="s">연간 실적과 Q3 대비 Q4 게시물당 평균</div></div>""", unsafe_allow_html=True)
+    st.markdown("**LinkedIn 게시물당 클릭 28.9회 → 48.3회 (+66.9%)** · 핵심 지표 1개 이상 50% 개선 기준 충족")
+    st.caption("키워드 원장 5~11월 등록분 67건 모두 콘텐츠에 반영. 12월에는 LinkedIn 게시물 5건의 실제 해시태그 사용 54건을 확인했습니다.")
+    with st.expander("채널별 성과 및 월별 키워드 실적"):
+        fy26_channels = pd.DataFrame(
+            [
+                ("Instagram", "도달", 9298, 6622, 15920, 245.0, 245.5, "+0.2%"),
+                ("Instagram", "조회", 18075, 12549, 30624, 517.9, 415.4, "-19.8%"),
+                ("LinkedIn", "노출", 8398, 9233, 17631, 400.6, 282.4, "-29.5%"),
+                ("LinkedIn", "클릭", 995, 946, 1941, 28.9, 48.3, "+66.9%"),
+            ],
+            columns=["채널", "지표", "상반기 합계", "하반기 합계", "연간 합계", "Q3 평균", "Q4 평균", "Q4 증감률"],
+        )
+        st.dataframe(fy26_channels, hide_index=True, width="stretch")
+        st.caption("분기 평균은 해당 분기 게시물의 누적 실적 합계 ÷ 게시물 수입니다. 출처: Meta Business Suite 12월 29일, LinkedIn Content Excel 12월 28일.")
+        fy26_keyword_months = [
+            ("5월", 3), ("6월", 8), ("7월", 10), ("8월", 6),
+            ("9월", 3), ("10월", 17), ("11월", 20),
+        ]
+        fy26_keywords = pd.DataFrame(
+            [
+                (month, count, count, "100%", "충족" if count >= KPI_TD else "등록 5건 미만")
+                for month, count in fy26_keyword_months
+            ],
+            columns=["월", "등록 건수", "반영 건수", "등록분 반영률", "월 기준"],
+        )
+        st.dataframe(fy26_keywords, hide_index=True, width="stretch")
+        st.caption("5~11월은 키워드 트래킹 원장 기준입니다. 12월 게시물의 사용 태그는 검색 트렌드 기반 발굴·반영 집계에서 제외했습니다.")
+
     st.markdown("""<div class="sh-sub"><div class="t">이번 달 KPI 현황</div>
 <div class="s">도출 목표 5건 · 반영률 목표 70%</div></div>""", unsafe_allow_html=True)
 
